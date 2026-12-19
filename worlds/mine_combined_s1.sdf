@@ -1,0 +1,2203 @@
+<?xml version="1.0" ?>
+<sdf version="1.9">
+  <world name="mine_combined_s1">
+    <physics name="1ms" type="ignored">
+      <max_step_size>0.001000</max_step_size>
+      <real_time_factor>1.000000</real_time_factor>
+    </physics>
+    <plugin filename="ignition-gazebo-physics-system" name="gz::sim::systems::Physics" />
+    <plugin filename="ignition-gazebo-user-commands-system" name="gz::sim::systems::UserCommands" />
+    <plugin filename="ignition-gazebo-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster" />
+    <plugin filename="ignition-gazebo-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <plugin filename="ignition-gazebo-imu-system" name="gz::sim::systems::Imu" />
+    <scene>
+      <ambient>0.400000 0.400000 0.400000 1.000000</ambient>
+      <background>0.200000 0.200000 0.200000 1.000000</background>
+      <shadows>false</shadows>
+    </scene>
+    <light type="directional" name="sun">
+      <cast_shadows>false</cast_shadows>
+      <pose>0.000000 0.000000 10.000000 0.000000 0.000000 0.000000</pose>
+      <diffuse>0.800000 0.800000 0.800000 1.000000</diffuse>
+      <specular>0.200000 0.200000 0.200000 1.000000</specular>
+      <direction>-0.500000 0.100000 -0.900000</direction>
+    </light>
+    <model name="tunnel_structure">
+      <static>true</static>
+      <link name="structure_link">
+        <collision name="wall_000_col">
+          <pose>53.408918 -1.647058 1.100000 0.000000 0.000000 -0.797486</pose>
+          <geometry>
+            <box>
+              <size>7.296241 0.150000 2.200000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_000_vis">
+          <pose>53.408918 -1.647058 1.100000 0.000000 0.000000 -0.797486</pose>
+          <geometry>
+            <box>
+              <size>7.296241 0.150000 2.200000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.550000 0.550000 0.550000 1.000000</ambient>
+            <diffuse>0.550000 0.550000 0.550000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="wall_001_col">
+          <pose>57.857951 -2.550142 1.100000 0.000000 0.000000 0.676138</pose>
+          <geometry>
+            <box>
+              <size>5.416143 0.150000 2.200000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_001_vis">
+          <pose>57.857951 -2.550142 1.100000 0.000000 0.000000 0.676138</pose>
+          <geometry>
+            <box>
+              <size>5.416143 0.150000 2.200000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.550000 0.550000 0.550000 1.000000</ambient>
+            <diffuse>0.550000 0.550000 0.550000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="wall_002_col">
+          <pose>60.298772 -1.264969 1.100000 0.000000 0.000000 -0.894659</pose>
+          <geometry>
+            <box>
+              <size>1.050000 0.150000 2.200000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_002_vis">
+          <pose>60.298772 -1.264969 1.100000 0.000000 0.000000 -0.894659</pose>
+          <geometry>
+            <box>
+              <size>1.050000 0.150000 2.200000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.550000 0.550000 0.550000 1.000000</ambient>
+            <diffuse>0.550000 0.550000 0.550000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="wall_003_col">
+          <pose>60.446876 -1.212901 1.100000 0.000000 0.000000 1.570796</pose>
+          <geometry>
+            <box>
+              <size>1.050000 0.150000 2.200000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_003_vis">
+          <pose>60.446876 -1.212901 1.100000 0.000000 0.000000 1.570796</pose>
+          <geometry>
+            <box>
+              <size>1.050000 0.150000 2.200000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.550000 0.550000 0.550000 1.000000</ambient>
+            <diffuse>0.550000 0.550000 0.550000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="wall_004_col">
+          <pose>62.071876 -0.687901 1.100000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>3.250000 0.150000 2.200000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_004_vis">
+          <pose>62.071876 -0.687901 1.100000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>3.250000 0.150000 2.200000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.550000 0.550000 0.550000 1.000000</ambient>
+            <diffuse>0.550000 0.550000 0.550000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="wall_005_col">
+          <pose>63.546876 4.313386 1.100000 0.000000 0.000000 1.570796</pose>
+          <geometry>
+            <box>
+              <size>10.302573 0.150000 2.200000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_005_vis">
+          <pose>63.546876 4.313386 1.100000 0.000000 0.000000 1.570796</pose>
+          <geometry>
+            <box>
+              <size>10.302573 0.150000 2.200000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.550000 0.550000 0.550000 1.000000</ambient>
+            <diffuse>0.550000 0.550000 0.550000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="wall_006_col">
+          <pose>71.028902 9.464672 1.100000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>14.964052 0.150000 2.200000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_006_vis">
+          <pose>71.028902 9.464672 1.100000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>14.964052 0.150000 2.200000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.550000 0.550000 0.550000 1.000000</ambient>
+            <diffuse>0.550000 0.550000 0.550000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="wall_007_col">
+          <pose>78.510928 6.925191 1.100000 0.000000 0.000000 -1.570796</pose>
+          <geometry>
+            <box>
+              <size>5.078963 0.150000 2.200000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_007_vis">
+          <pose>78.510928 6.925191 1.100000 0.000000 0.000000 -1.570796</pose>
+          <geometry>
+            <box>
+              <size>5.078963 0.150000 2.200000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.550000 0.550000 0.550000 1.000000</ambient>
+            <diffuse>0.550000 0.550000 0.550000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="wall_008_col">
+          <pose>80.867457 4.906602 1.100000 0.000000 0.000000 0.151021</pose>
+          <geometry>
+            <box>
+              <size>5.091873 0.150000 2.200000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_008_vis">
+          <pose>80.867457 4.906602 1.100000 0.000000 0.000000 0.151021</pose>
+          <geometry>
+            <box>
+              <size>5.091873 0.150000 2.200000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.550000 0.550000 0.550000 1.000000</ambient>
+            <diffuse>0.550000 0.550000 0.550000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="wall_009_col">
+          <pose>83.531101 4.325729 1.100000 0.000000 0.000000 -1.419776</pose>
+          <geometry>
+            <box>
+              <size>1.950000 0.150000 2.200000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_009_vis">
+          <pose>83.531101 4.325729 1.100000 0.000000 0.000000 -1.419776</pose>
+          <geometry>
+            <box>
+              <size>1.950000 0.150000 2.200000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.550000 0.550000 0.550000 1.000000</ambient>
+            <diffuse>0.550000 0.550000 0.550000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="wall_010_col">
+          <pose>81.025426 2.958191 1.100000 0.000000 0.000000 -2.990572</pose>
+          <geometry>
+            <box>
+              <size>5.365796 0.150000 2.200000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_010_vis">
+          <pose>81.025426 2.958191 1.100000 0.000000 0.000000 -2.990572</pose>
+          <geometry>
+            <box>
+              <size>5.365796 0.150000 2.200000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.550000 0.550000 0.550000 1.000000</ambient>
+            <diffuse>0.550000 0.550000 0.550000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="wall_011_col">
+          <pose>78.510928 0.038542 1.100000 0.000000 0.000000 -1.570796</pose>
+          <geometry>
+            <box>
+              <size>5.352887 0.150000 2.200000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_011_vis">
+          <pose>78.510928 0.038542 1.100000 0.000000 0.000000 -1.570796</pose>
+          <geometry>
+            <box>
+              <size>5.352887 0.150000 2.200000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.550000 0.550000 0.550000 1.000000</ambient>
+            <diffuse>0.550000 0.550000 0.550000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="wall_012_col">
+          <pose>71.478902 -2.637901 1.100000 0.000000 0.000000 3.141593</pose>
+          <geometry>
+            <box>
+              <size>14.064052 0.150000 2.200000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_012_vis">
+          <pose>71.478902 -2.637901 1.100000 0.000000 0.000000 3.141593</pose>
+          <geometry>
+            <box>
+              <size>14.064052 0.150000 2.200000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.550000 0.550000 0.550000 1.000000</ambient>
+            <diffuse>0.550000 0.550000 0.550000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="wall_013_col">
+          <pose>64.071876 -2.637901 1.100000 0.000000 0.000000 3.141593</pose>
+          <geometry>
+            <box>
+              <size>1.050000 0.150000 2.200000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_013_vis">
+          <pose>64.071876 -2.637901 1.100000 0.000000 0.000000 3.141593</pose>
+          <geometry>
+            <box>
+              <size>1.050000 0.150000 2.200000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.550000 0.550000 0.550000 1.000000</ambient>
+            <diffuse>0.550000 0.550000 0.550000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="wall_014_col">
+          <pose>62.230081 -2.637901 1.100000 0.000000 0.000000 3.141593</pose>
+          <geometry>
+            <box>
+              <size>2.933591 0.150000 2.200000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_014_vis">
+          <pose>62.230081 -2.637901 1.100000 0.000000 0.000000 3.141593</pose>
+          <geometry>
+            <box>
+              <size>2.933591 0.150000 2.200000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.550000 0.550000 0.550000 1.000000</ambient>
+            <diffuse>0.550000 0.550000 0.550000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="wall_015_col">
+          <pose>58.317941 -4.681111 1.100000 0.000000 0.000000 -2.465455</pose>
+          <geometry>
+            <box>
+              <size>6.732802 0.150000 2.200000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_015_vis">
+          <pose>58.317941 -4.681111 1.100000 0.000000 0.000000 -2.465455</pose>
+          <geometry>
+            <box>
+              <size>6.732802 0.150000 2.200000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.550000 0.550000 0.550000 1.000000</ambient>
+            <diffuse>0.550000 0.550000 0.550000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="wall_016_col">
+          <pose>53.097377 -4.119558 1.100000 0.000000 0.000000 2.344107</pose>
+          <geometry>
+            <box>
+              <size>7.458953 0.150000 2.200000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_016_vis">
+          <pose>53.097377 -4.119558 1.100000 0.000000 0.000000 2.344107</pose>
+          <geometry>
+            <box>
+              <size>7.458953 0.150000 2.200000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.550000 0.550000 0.550000 1.000000</ambient>
+            <diffuse>0.550000 0.550000 0.550000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="wall_017_col">
+          <pose>47.667790 -3.429562 1.100000 0.000000 0.000000 -2.569198</pose>
+          <geometry>
+            <box>
+              <size>7.219180 0.150000 2.200000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_017_vis">
+          <pose>47.667790 -3.429562 1.100000 0.000000 0.000000 -2.569198</pose>
+          <geometry>
+            <box>
+              <size>7.219180 0.150000 2.200000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.550000 0.550000 0.550000 1.000000</ambient>
+            <diffuse>0.550000 0.550000 0.550000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="wall_018_col">
+          <pose>40.603053 -3.156353 1.100000 0.000000 0.000000 2.642359</pose>
+          <geometry>
+            <box>
+              <size>9.300886 0.150000 2.200000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_018_vis">
+          <pose>40.603053 -3.156353 1.100000 0.000000 0.000000 2.642359</pose>
+          <geometry>
+            <box>
+              <size>9.300886 0.150000 2.200000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.550000 0.550000 0.550000 1.000000</ambient>
+            <diffuse>0.550000 0.550000 0.550000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="wall_019_col">
+          <pose>32.310975 -0.975000 1.100000 0.000000 0.000000 3.141593</pose>
+          <geometry>
+            <box>
+              <size>8.771951 0.150000 2.200000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_019_vis">
+          <pose>32.310975 -0.975000 1.100000 0.000000 0.000000 3.141593</pose>
+          <geometry>
+            <box>
+              <size>8.771951 0.150000 2.200000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.550000 0.550000 0.550000 1.000000</ambient>
+            <diffuse>0.550000 0.550000 0.550000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="wall_020_col">
+          <pose>26.000000 -0.975000 1.100000 0.000000 0.000000 3.141593</pose>
+          <geometry>
+            <box>
+              <size>4.150000 0.150000 2.200000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_020_vis">
+          <pose>26.000000 -0.975000 1.100000 0.000000 0.000000 3.141593</pose>
+          <geometry>
+            <box>
+              <size>4.150000 0.150000 2.200000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.550000 0.550000 0.550000 1.000000</ambient>
+            <diffuse>0.550000 0.550000 0.550000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="wall_021_col">
+          <pose>12.000000 -0.975000 1.100000 0.000000 0.000000 3.141593</pose>
+          <geometry>
+            <box>
+              <size>24.150000 0.150000 2.200000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_021_vis">
+          <pose>12.000000 -0.975000 1.100000 0.000000 0.000000 3.141593</pose>
+          <geometry>
+            <box>
+              <size>24.150000 0.150000 2.200000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.550000 0.550000 0.550000 1.000000</ambient>
+            <diffuse>0.550000 0.550000 0.550000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="wall_022_col">
+          <pose>-0.075000 0.000000 1.100000 0.000000 0.000000 1.570796</pose>
+          <geometry>
+            <box>
+              <size>1.950000 0.150000 2.200000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_022_vis">
+          <pose>-0.075000 0.000000 1.100000 0.000000 0.000000 1.570796</pose>
+          <geometry>
+            <box>
+              <size>1.950000 0.150000 2.200000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.550000 0.550000 0.550000 1.000000</ambient>
+            <diffuse>0.550000 0.550000 0.550000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="wall_023_col">
+          <pose>12.000000 0.975000 1.100000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>24.150000 0.150000 2.200000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_023_vis">
+          <pose>12.000000 0.975000 1.100000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>24.150000 0.150000 2.200000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.550000 0.550000 0.550000 1.000000</ambient>
+            <diffuse>0.550000 0.550000 0.550000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="wall_024_col">
+          <pose>26.000000 0.975000 1.100000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>4.150000 0.150000 2.200000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_024_vis">
+          <pose>26.000000 0.975000 1.100000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>4.150000 0.150000 2.200000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.550000 0.550000 0.550000 1.000000</ambient>
+            <diffuse>0.550000 0.550000 0.550000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="wall_025_col">
+          <pose>32.540416 0.975000 1.100000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>9.230831 0.150000 2.200000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_025_vis">
+          <pose>32.540416 0.975000 1.100000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>9.230831 0.150000 2.200000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.550000 0.550000 0.550000 1.000000</ambient>
+            <diffuse>0.550000 0.550000 0.550000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="wall_026_col">
+          <pose>40.866026 -1.078671 1.100000 0.000000 0.000000 -0.499234</pose>
+          <geometry>
+            <box>
+              <size>8.691010 0.150000 2.200000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_026_vis">
+          <pose>40.866026 -1.078671 1.100000 0.000000 0.000000 -0.499234</pose>
+          <geometry>
+            <box>
+              <size>8.691010 0.150000 2.200000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.550000 0.550000 0.550000 1.000000</ambient>
+            <diffuse>0.550000 0.550000 0.550000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="wall_027_col">
+          <pose>47.678778 -1.102728 1.100000 0.000000 0.000000 0.572394</pose>
+          <geometry>
+            <box>
+              <size>7.620780 0.150000 2.200000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_027_vis">
+          <pose>47.678778 -1.102728 1.100000 0.000000 0.000000 0.572394</pose>
+          <geometry>
+            <box>
+              <size>7.620780 0.150000 2.200000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.550000 0.550000 0.550000 1.000000</ambient>
+            <diffuse>0.550000 0.550000 0.550000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="wall_028_col">
+          <pose>65.496876 3.413385 1.100000 0.000000 0.000000 -1.570796</pose>
+          <geometry>
+            <box>
+              <size>8.502573 0.150000 2.200000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_028_vis">
+          <pose>65.496876 3.413385 1.100000 0.000000 0.000000 -1.570796</pose>
+          <geometry>
+            <box>
+              <size>8.502573 0.150000 2.200000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.550000 0.550000 0.550000 1.000000</ambient>
+            <diffuse>0.550000 0.550000 0.550000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="wall_029_col">
+          <pose>71.028902 -0.687901 1.100000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>11.364052 0.150000 2.200000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_029_vis">
+          <pose>71.028902 -0.687901 1.100000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>11.364052 0.150000 2.200000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.550000 0.550000 0.550000 1.000000</ambient>
+            <diffuse>0.550000 0.550000 0.550000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="wall_030_col">
+          <pose>76.560928 3.413385 1.100000 0.000000 0.000000 1.570796</pose>
+          <geometry>
+            <box>
+              <size>8.502573 0.150000 2.200000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_030_vis">
+          <pose>76.560928 3.413385 1.100000 0.000000 0.000000 1.570796</pose>
+          <geometry>
+            <box>
+              <size>8.502573 0.150000 2.200000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.550000 0.550000 0.550000 1.000000</ambient>
+            <diffuse>0.550000 0.550000 0.550000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="wall_031_col">
+          <pose>71.028902 7.514672 1.100000 0.000000 0.000000 3.141593</pose>
+          <geometry>
+            <box>
+              <size>11.364052 0.150000 2.200000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_031_vis">
+          <pose>71.028902 7.514672 1.100000 0.000000 0.000000 3.141593</pose>
+          <geometry>
+            <box>
+              <size>11.364052 0.150000 2.200000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.550000 0.550000 0.550000 1.000000</ambient>
+            <diffuse>0.550000 0.550000 0.550000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="ceiling_000_col">
+          <pose>41.796179 1.353676 2.275000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>83.892358 16.371993 0.150000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="ceiling_000_vis">
+          <pose>41.796179 1.353676 2.275000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>83.892358 16.371993 0.150000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.500000 0.500000 0.500000 1.000000</ambient>
+            <diffuse>0.500000 0.500000 0.500000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="floor_000_col">
+          <pose>10.300000 1.353676 -0.075000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>20.900000 16.371993 0.150000</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>1.000000</mu>
+                <mu2>1.000000</mu2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="floor_000_vis">
+          <pose>10.300000 1.353676 -0.075000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>20.900000 16.371993 0.150000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.450000 0.450000 0.450000 1.000000</ambient>
+            <diffuse>0.450000 0.450000 0.450000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="floor_001_col">
+          <pose>46.286294 1.353676 -0.075000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>50.072588 16.371993 0.150000</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>1.000000</mu>
+                <mu2>1.000000</mu2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="floor_001_vis">
+          <pose>46.286294 1.353676 -0.075000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>50.072588 16.371993 0.150000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.450000 0.450000 0.450000 1.000000</ambient>
+            <diffuse>0.450000 0.450000 0.450000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="floor_002_col">
+          <pose>74.554258 1.353676 -0.075000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>5.463340 16.371993 0.150000</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>1.000000</mu>
+                <mu2>1.000000</mu2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="floor_002_vis">
+          <pose>74.554258 1.353676 -0.075000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>5.463340 16.371993 0.150000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.450000 0.450000 0.450000 1.000000</ambient>
+            <diffuse>0.450000 0.450000 0.450000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="floor_003_col">
+          <pose>71.572588 -4.372611 -0.075000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.500000 4.919420 0.150000</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>1.000000</mu>
+                <mu2>1.000000</mu2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="floor_003_vis">
+          <pose>71.572588 -4.372611 -0.075000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.500000 4.919420 0.150000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.450000 0.450000 0.450000 1.000000</ambient>
+            <diffuse>0.450000 0.450000 0.450000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="floor_004_col">
+          <pose>71.572588 4.063386 -0.075000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.500000 10.952573 0.150000</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>1.000000</mu>
+                <mu2>1.000000</mu2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="floor_004_vis">
+          <pose>71.572588 4.063386 -0.075000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.500000 10.952573 0.150000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.450000 0.450000 0.450000 1.000000</ambient>
+            <diffuse>0.450000 0.450000 0.450000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="floor_005_col">
+          <pose>21.000000 -3.541160 -0.075000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.500000 6.582321 0.150000</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>1.000000</mu>
+                <mu2>1.000000</mu2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="floor_005_vis">
+          <pose>21.000000 -3.541160 -0.075000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.500000 6.582321 0.150000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.450000 0.450000 0.450000 1.000000</ambient>
+            <diffuse>0.450000 0.450000 0.450000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="floor_006_col">
+          <pose>21.000000 4.894836 -0.075000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.500000 9.289672 0.150000</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>1.000000</mu>
+                <mu2>1.000000</mu2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="floor_006_vis">
+          <pose>21.000000 4.894836 -0.075000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.500000 9.289672 0.150000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.450000 0.450000 0.450000 1.000000</ambient>
+            <diffuse>0.450000 0.450000 0.450000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="floor_007_col">
+          <pose>80.764143 1.353676 -0.075000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>5.956430 16.371993 0.150000</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>1.000000</mu>
+                <mu2>1.000000</mu2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="floor_007_vis">
+          <pose>80.764143 1.353676 -0.075000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>5.956430 16.371993 0.150000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.450000 0.450000 0.450000 1.000000</ambient>
+            <diffuse>0.450000 0.450000 0.450000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="floor_008_col">
+          <pose>77.535928 -0.303569 -0.075000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.500000 13.057504 0.150000</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>1.000000</mu>
+                <mu2>1.000000</mu2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="floor_008_vis">
+          <pose>77.535928 -0.303569 -0.075000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.500000 13.057504 0.150000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.450000 0.450000 0.450000 1.000000</ambient>
+            <diffuse>0.450000 0.450000 0.450000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="floor_009_col">
+          <pose>77.535928 8.132428 -0.075000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.500000 2.814489 0.150000</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>1.000000</mu>
+                <mu2>1.000000</mu2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="floor_009_vis">
+          <pose>77.535928 8.132428 -0.075000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.500000 2.814489 0.150000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.450000 0.450000 0.450000 1.000000</ambient>
+            <diffuse>0.450000 0.450000 0.450000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="pit_00_bottom_col">
+          <pose>77.535928 6.475183 -0.675000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.700000 0.700000 0.150000</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>1.000000</mu>
+                <mu2>1.000000</mu2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="pit_00_bottom_vis">
+          <pose>77.535928 6.475183 -0.675000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.700000 0.700000 0.150000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.450000 0.450000 0.450000 1.000000</ambient>
+            <diffuse>0.450000 0.450000 0.450000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="pit_00_wall_n_col">
+          <pose>77.535928 6.775183 -0.300000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.700000 0.100000 0.600000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="pit_00_wall_n_vis">
+          <pose>77.535928 6.775183 -0.300000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.700000 0.100000 0.600000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.550000 0.550000 0.550000 1.000000</ambient>
+            <diffuse>0.550000 0.550000 0.550000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="pit_00_wall_s_col">
+          <pose>77.535928 6.175183 -0.300000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.700000 0.100000 0.600000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="pit_00_wall_s_vis">
+          <pose>77.535928 6.175183 -0.300000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.700000 0.100000 0.600000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.550000 0.550000 0.550000 1.000000</ambient>
+            <diffuse>0.550000 0.550000 0.550000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="pit_00_wall_e_col">
+          <pose>77.835928 6.475183 -0.300000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.100000 0.500000 0.600000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="pit_00_wall_e_vis">
+          <pose>77.835928 6.475183 -0.300000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.100000 0.500000 0.600000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.550000 0.550000 0.550000 1.000000</ambient>
+            <diffuse>0.550000 0.550000 0.550000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="pit_00_wall_w_col">
+          <pose>77.235928 6.475183 -0.300000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.100000 0.500000 0.600000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="pit_00_wall_w_vis">
+          <pose>77.235928 6.475183 -0.300000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.100000 0.500000 0.600000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.550000 0.550000 0.550000 1.000000</ambient>
+            <diffuse>0.550000 0.550000 0.550000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="pit_01_bottom_col">
+          <pose>21.000000 0.000000 -0.675000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.700000 0.700000 0.150000</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>1.000000</mu>
+                <mu2>1.000000</mu2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="pit_01_bottom_vis">
+          <pose>21.000000 0.000000 -0.675000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.700000 0.700000 0.150000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.450000 0.450000 0.450000 1.000000</ambient>
+            <diffuse>0.450000 0.450000 0.450000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="pit_01_wall_n_col">
+          <pose>21.000000 0.300000 -0.300000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.700000 0.100000 0.600000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="pit_01_wall_n_vis">
+          <pose>21.000000 0.300000 -0.300000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.700000 0.100000 0.600000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.550000 0.550000 0.550000 1.000000</ambient>
+            <diffuse>0.550000 0.550000 0.550000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="pit_01_wall_s_col">
+          <pose>21.000000 -0.300000 -0.300000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.700000 0.100000 0.600000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="pit_01_wall_s_vis">
+          <pose>21.000000 -0.300000 -0.300000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.700000 0.100000 0.600000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.550000 0.550000 0.550000 1.000000</ambient>
+            <diffuse>0.550000 0.550000 0.550000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="pit_01_wall_e_col">
+          <pose>21.300000 0.000000 -0.300000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.100000 0.500000 0.600000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="pit_01_wall_e_vis">
+          <pose>21.300000 0.000000 -0.300000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.100000 0.500000 0.600000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.550000 0.550000 0.550000 1.000000</ambient>
+            <diffuse>0.550000 0.550000 0.550000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="pit_01_wall_w_col">
+          <pose>20.700000 0.000000 -0.300000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.100000 0.500000 0.600000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="pit_01_wall_w_vis">
+          <pose>20.700000 0.000000 -0.300000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.100000 0.500000 0.600000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.550000 0.550000 0.550000 1.000000</ambient>
+            <diffuse>0.550000 0.550000 0.550000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="pit_02_bottom_col">
+          <pose>71.572588 -1.662901 -0.675000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.700000 0.700000 0.150000</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>1.000000</mu>
+                <mu2>1.000000</mu2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="pit_02_bottom_vis">
+          <pose>71.572588 -1.662901 -0.675000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.700000 0.700000 0.150000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.450000 0.450000 0.450000 1.000000</ambient>
+            <diffuse>0.450000 0.450000 0.450000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="pit_02_wall_n_col">
+          <pose>71.572588 -1.362901 -0.300000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.700000 0.100000 0.600000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="pit_02_wall_n_vis">
+          <pose>71.572588 -1.362901 -0.300000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.700000 0.100000 0.600000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.550000 0.550000 0.550000 1.000000</ambient>
+            <diffuse>0.550000 0.550000 0.550000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="pit_02_wall_s_col">
+          <pose>71.572588 -1.962901 -0.300000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.700000 0.100000 0.600000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="pit_02_wall_s_vis">
+          <pose>71.572588 -1.962901 -0.300000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.700000 0.100000 0.600000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.550000 0.550000 0.550000 1.000000</ambient>
+            <diffuse>0.550000 0.550000 0.550000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="pit_02_wall_e_col">
+          <pose>71.872588 -1.662901 -0.300000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.100000 0.500000 0.600000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="pit_02_wall_e_vis">
+          <pose>71.872588 -1.662901 -0.300000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.100000 0.500000 0.600000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.550000 0.550000 0.550000 1.000000</ambient>
+            <diffuse>0.550000 0.550000 0.550000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="pit_02_wall_w_col">
+          <pose>71.272588 -1.662901 -0.300000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.100000 0.500000 0.600000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="pit_02_wall_w_vis">
+          <pose>71.272588 -1.662901 -0.300000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.100000 0.500000 0.600000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.550000 0.550000 0.550000 1.000000</ambient>
+            <diffuse>0.550000 0.550000 0.550000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="rubble_00_col">
+          <pose>64.521876 5.387811 0.025204 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.350000 0.300000 0.050408</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>1.000000</mu>
+                <mu2>1.000000</mu2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="rubble_00_vis">
+          <pose>64.521876 5.387811 0.025204 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.350000 0.300000 0.050408</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.380000 0.380000 0.380000 1.000000</ambient>
+            <diffuse>0.380000 0.380000 0.380000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="rubble_01_col">
+          <pose>23.000000 0.000000 0.030000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.350000 0.300000 0.060000</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>1.000000</mu>
+                <mu2>1.000000</mu2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="rubble_01_vis">
+          <pose>23.000000 0.000000 0.030000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.350000 0.300000 0.060000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.380000 0.380000 0.380000 1.000000</ambient>
+            <diffuse>0.380000 0.380000 0.380000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="rubble_02_col">
+          <pose>64.521876 2.366077 0.030000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.350000 0.300000 0.060000</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>1.000000</mu>
+                <mu2>1.000000</mu2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="rubble_02_vis">
+          <pose>64.521876 2.366077 0.030000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.350000 0.300000 0.060000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.380000 0.380000 0.380000 1.000000</ambient>
+            <diffuse>0.380000 0.380000 0.380000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="rubble_03_col">
+          <pose>26.000000 0.000000 0.028707 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.350000 0.300000 0.057414</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>1.000000</mu>
+                <mu2>1.000000</mu2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="rubble_03_vis">
+          <pose>26.000000 0.000000 0.028707 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.350000 0.300000 0.057414</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.380000 0.380000 0.380000 1.000000</ambient>
+            <diffuse>0.380000 0.380000 0.380000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <visual name="marker_00_M01_vis">
+          <pose>80.881749 4.812683 1.210000 0.000000 0.000000 -1.419776</pose>
+          <geometry>
+            <box>
+              <size>0.020000 0.250000 0.250000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.750000 0.750000 0.750000 1.000000</ambient>
+            <diffuse>0.750000 0.750000 0.750000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <visual name="marker_01_M02_vis">
+          <pose>6.000000 0.000000 2.180000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.250000 0.250000 0.020000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.750000 0.750000 0.750000 1.000000</ambient>
+            <diffuse>0.750000 0.750000 0.750000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <visual name="marker_02_M03_vis">
+          <pose>12.000000 0.000000 0.020000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.250000 0.250000 0.020000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.750000 0.750000 0.750000 1.000000</ambient>
+            <diffuse>0.750000 0.750000 0.750000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <visual name="marker_03_M04_vis">
+          <pose>53.165359 -4.053199 1.210000 0.000000 0.000000 0.773311</pose>
+          <geometry>
+            <box>
+              <size>0.020000 0.250000 0.250000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.750000 0.750000 0.750000 1.000000</ambient>
+            <diffuse>0.750000 0.750000 0.750000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <visual name="marker_04_M05_vis">
+          <pose>55.807715 -5.445040 2.180000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.250000 0.250000 0.020000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.750000 0.750000 0.750000 1.000000</ambient>
+            <diffuse>0.750000 0.750000 0.750000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <visual name="marker_05_M06_vis">
+          <pose>74.514194 8.489672 0.020000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.250000 0.250000 0.020000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.750000 0.750000 0.750000 1.000000</ambient>
+            <diffuse>0.750000 0.750000 0.750000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="wall_feat_000_col">
+          <pose>52.245860 -0.684923 1.100000 0.000000 0.000000 -0.797486</pose>
+          <geometry>
+            <box>
+              <size>0.485394 0.170454 2.200000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_feat_000_vis">
+          <pose>52.245860 -0.684923 1.100000 0.000000 0.000000 -0.797486</pose>
+          <geometry>
+            <box>
+              <size>0.485394 0.170454 2.200000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.480000 0.460000 0.440000 1.000000</ambient>
+            <diffuse>0.480000 0.460000 0.440000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="wall_feat_001_col">
+          <pose>63.709789 0.682403 1.100000 0.000000 0.000000 1.570796</pose>
+          <geometry>
+            <box>
+              <size>0.610332 0.175826 2.200000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_feat_001_vis">
+          <pose>63.709789 0.682403 1.100000 0.000000 0.000000 1.570796</pose>
+          <geometry>
+            <box>
+              <size>0.610332 0.175826 2.200000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.480000 0.460000 0.440000 1.000000</ambient>
+            <diffuse>0.480000 0.460000 0.440000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="wall_feat_002_col">
+          <pose>63.673592 7.373815 1.100000 0.000000 0.000000 1.570796</pose>
+          <geometry>
+            <box>
+              <size>0.849318 0.103432 2.200000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_feat_002_vis">
+          <pose>63.673592 7.373815 1.100000 0.000000 0.000000 1.570796</pose>
+          <geometry>
+            <box>
+              <size>0.849318 0.103432 2.200000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.480000 0.460000 0.440000 1.000000</ambient>
+            <diffuse>0.480000 0.460000 0.440000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="wall_feat_003_col">
+          <pose>74.314933 9.325722 1.100000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.367879 0.127900 2.200000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_feat_003_vis">
+          <pose>74.314933 9.325722 1.100000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.367879 0.127900 2.200000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.480000 0.460000 0.440000 1.000000</ambient>
+            <diffuse>0.480000 0.460000 0.440000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="wall_feat_004_col">
+          <pose>78.375851 7.258955 1.100000 0.000000 0.000000 -1.570796</pose>
+          <geometry>
+            <box>
+              <size>0.807040 0.120154 2.200000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_feat_004_vis">
+          <pose>78.375851 7.258955 1.100000 0.000000 0.000000 -1.570796</pose>
+          <geometry>
+            <box>
+              <size>0.807040 0.120154 2.200000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.480000 0.460000 0.440000 1.000000</ambient>
+            <diffuse>0.480000 0.460000 0.440000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="wall_feat_005_col">
+          <pose>79.642513 4.554754 1.100000 0.000000 0.000000 0.151021</pose>
+          <geometry>
+            <box>
+              <size>0.463740 0.177106 2.200000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_feat_005_vis">
+          <pose>79.642513 4.554754 1.100000 0.000000 0.000000 0.151021</pose>
+          <geometry>
+            <box>
+              <size>0.463740 0.177106 2.200000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.480000 0.460000 0.440000 1.000000</ambient>
+            <diffuse>0.480000 0.460000 0.440000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="wall_feat_006_col">
+          <pose>81.131344 3.151419 1.100000 0.000000 0.000000 -2.990572</pose>
+          <geometry>
+            <box>
+              <size>0.533392 0.200188 2.200000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_feat_006_vis">
+          <pose>81.131344 3.151419 1.100000 0.000000 0.000000 -2.990572</pose>
+          <geometry>
+            <box>
+              <size>0.533392 0.200188 2.200000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.480000 0.460000 0.440000 1.000000</ambient>
+            <diffuse>0.480000 0.460000 0.440000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="wall_feat_007_col">
+          <pose>78.347860 1.532040 1.100000 0.000000 0.000000 -1.570796</pose>
+          <geometry>
+            <box>
+              <size>0.358398 0.176135 2.200000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_feat_007_vis">
+          <pose>78.347860 1.532040 1.100000 0.000000 0.000000 -1.570796</pose>
+          <geometry>
+            <box>
+              <size>0.358398 0.176135 2.200000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.480000 0.460000 0.440000 1.000000</ambient>
+            <diffuse>0.480000 0.460000 0.440000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="wall_feat_008_col">
+          <pose>72.653946 -2.468885 1.100000 0.000000 0.000000 3.141593</pose>
+          <geometry>
+            <box>
+              <size>0.965494 0.188032 2.200000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_feat_008_vis">
+          <pose>72.653946 -2.468885 1.100000 0.000000 0.000000 3.141593</pose>
+          <geometry>
+            <box>
+              <size>0.965494 0.188032 2.200000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.480000 0.460000 0.440000 1.000000</ambient>
+            <diffuse>0.480000 0.460000 0.440000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="wall_feat_009_col">
+          <pose>68.085482 -2.456085 1.100000 0.000000 0.000000 3.141593</pose>
+          <geometry>
+            <box>
+              <size>0.685991 0.213631 2.200000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_feat_009_vis">
+          <pose>68.085482 -2.456085 1.100000 0.000000 0.000000 3.141593</pose>
+          <geometry>
+            <box>
+              <size>0.685991 0.213631 2.200000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.480000 0.460000 0.440000 1.000000</ambient>
+            <diffuse>0.480000 0.460000 0.440000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="wall_feat_010_col">
+          <pose>52.640102 -3.422811 1.100000 0.000000 0.000000 2.344107</pose>
+          <geometry>
+            <box>
+              <size>1.404253 0.168912 2.200000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_feat_010_vis">
+          <pose>52.640102 -3.422811 1.100000 0.000000 0.000000 2.344107</pose>
+          <geometry>
+            <box>
+              <size>1.404253 0.168912 2.200000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.480000 0.460000 0.440000 1.000000</ambient>
+            <diffuse>0.480000 0.460000 0.440000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="wall_feat_011_col">
+          <pose>49.377944 -2.158376 1.100000 0.000000 0.000000 -2.569198</pose>
+          <geometry>
+            <box>
+              <size>0.552333 0.134538 2.200000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_feat_011_vis">
+          <pose>49.377944 -2.158376 1.100000 0.000000 0.000000 -2.569198</pose>
+          <geometry>
+            <box>
+              <size>0.552333 0.134538 2.200000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.480000 0.460000 0.440000 1.000000</ambient>
+            <diffuse>0.480000 0.460000 0.440000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="wall_feat_012_col">
+          <pose>39.273917 -2.280217 1.100000 0.000000 0.000000 2.642359</pose>
+          <geometry>
+            <box>
+              <size>1.419882 0.115751 2.200000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_feat_012_vis">
+          <pose>39.273917 -2.280217 1.100000 0.000000 0.000000 2.642359</pose>
+          <geometry>
+            <box>
+              <size>1.419882 0.115751 2.200000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.480000 0.460000 0.440000 1.000000</ambient>
+            <diffuse>0.480000 0.460000 0.440000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="wall_feat_013_col">
+          <pose>35.508835 -0.853069 1.100000 0.000000 0.000000 3.141593</pose>
+          <geometry>
+            <box>
+              <size>0.953600 0.093862 2.200000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_feat_013_vis">
+          <pose>35.508835 -0.853069 1.100000 0.000000 0.000000 3.141593</pose>
+          <geometry>
+            <box>
+              <size>0.953600 0.093862 2.200000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.480000 0.460000 0.440000 1.000000</ambient>
+            <diffuse>0.480000 0.460000 0.440000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="wall_feat_014_col">
+          <pose>31.588597 -0.840926 1.100000 0.000000 0.000000 3.141593</pose>
+          <geometry>
+            <box>
+              <size>1.495421 0.118149 2.200000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_feat_014_vis">
+          <pose>31.588597 -0.840926 1.100000 0.000000 0.000000 3.141593</pose>
+          <geometry>
+            <box>
+              <size>1.495421 0.118149 2.200000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.480000 0.460000 0.440000 1.000000</ambient>
+            <diffuse>0.480000 0.460000 0.440000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="wall_feat_015_col">
+          <pose>26.349729 -0.814230 1.100000 0.000000 0.000000 3.141593</pose>
+          <geometry>
+            <box>
+              <size>0.810450 0.171540 2.200000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_feat_015_vis">
+          <pose>26.349729 -0.814230 1.100000 0.000000 0.000000 3.141593</pose>
+          <geometry>
+            <box>
+              <size>0.810450 0.171540 2.200000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.480000 0.460000 0.440000 1.000000</ambient>
+            <diffuse>0.480000 0.460000 0.440000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="wall_feat_016_col">
+          <pose>21.702251 -0.794129 1.100000 0.000000 0.000000 3.141593</pose>
+          <geometry>
+            <box>
+              <size>0.452869 0.211742 2.200000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_feat_016_vis">
+          <pose>21.702251 -0.794129 1.100000 0.000000 0.000000 3.141593</pose>
+          <geometry>
+            <box>
+              <size>0.452869 0.211742 2.200000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.480000 0.460000 0.440000 1.000000</ambient>
+            <diffuse>0.480000 0.460000 0.440000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="wall_feat_017_col">
+          <pose>17.386414 -0.794789 1.100000 0.000000 0.000000 3.141593</pose>
+          <geometry>
+            <box>
+              <size>1.786925 0.210422 2.200000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_feat_017_vis">
+          <pose>17.386414 -0.794789 1.100000 0.000000 0.000000 3.141593</pose>
+          <geometry>
+            <box>
+              <size>1.786925 0.210422 2.200000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.480000 0.460000 0.440000 1.000000</ambient>
+            <diffuse>0.480000 0.460000 0.440000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="wall_feat_018_col">
+          <pose>3.494464 -0.794604 1.100000 0.000000 0.000000 3.141593</pose>
+          <geometry>
+            <box>
+              <size>0.582883 0.210791 2.200000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_feat_018_vis">
+          <pose>3.494464 -0.794604 1.100000 0.000000 0.000000 3.141593</pose>
+          <geometry>
+            <box>
+              <size>0.582883 0.210791 2.200000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.480000 0.460000 0.440000 1.000000</ambient>
+            <diffuse>0.480000 0.460000 0.440000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="wall_feat_019_col">
+          <pose>3.545165 0.846092 1.100000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>1.424722 0.107816 2.200000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_feat_019_vis">
+          <pose>3.545165 0.846092 1.100000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>1.424722 0.107816 2.200000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.480000 0.460000 0.440000 1.000000</ambient>
+            <diffuse>0.480000 0.460000 0.440000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="wall_feat_020_col">
+          <pose>17.629228 0.834583 1.100000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.494661 0.130835 2.200000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_feat_020_vis">
+          <pose>17.629228 0.834583 1.100000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.494661 0.130835 2.200000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.480000 0.460000 0.440000 1.000000</ambient>
+            <diffuse>0.480000 0.460000 0.440000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="wall_feat_021_col">
+          <pose>21.207139 0.833631 1.100000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.464416 0.132738 2.200000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_feat_021_vis">
+          <pose>21.207139 0.833631 1.100000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.464416 0.132738 2.200000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.480000 0.460000 0.440000 1.000000</ambient>
+            <diffuse>0.480000 0.460000 0.440000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="wall_feat_022_col">
+          <pose>29.271741 0.792722 1.100000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.371428 0.214556 2.200000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_feat_022_vis">
+          <pose>29.271741 0.792722 1.100000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.371428 0.214556 2.200000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.480000 0.460000 0.440000 1.000000</ambient>
+            <diffuse>0.480000 0.460000 0.440000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="wall_feat_023_col">
+          <pose>48.470281 -0.782197 1.100000 0.000000 0.000000 0.572394</pose>
+          <geometry>
+            <box>
+              <size>1.301836 0.168549 2.200000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_feat_023_vis">
+          <pose>48.470281 -0.782197 1.100000 0.000000 0.000000 0.572394</pose>
+          <geometry>
+            <box>
+              <size>1.301836 0.168549 2.200000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.480000 0.460000 0.440000 1.000000</ambient>
+            <diffuse>0.480000 0.460000 0.440000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="wall_feat_024_col">
+          <pose>65.298186 2.762929 1.100000 0.000000 0.000000 -1.570796</pose>
+          <geometry>
+            <box>
+              <size>0.553001 0.247380 2.200000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_feat_024_vis">
+          <pose>65.298186 2.762929 1.100000 0.000000 0.000000 -1.570796</pose>
+          <geometry>
+            <box>
+              <size>0.553001 0.247380 2.200000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.480000 0.460000 0.440000 1.000000</ambient>
+            <diffuse>0.480000 0.460000 0.440000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="wall_feat_025_col">
+          <pose>67.546530 -0.819889 1.100000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>1.334217 0.113976 2.200000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_feat_025_vis">
+          <pose>67.546530 -0.819889 1.100000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>1.334217 0.113976 2.200000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.480000 0.460000 0.440000 1.000000</ambient>
+            <diffuse>0.480000 0.460000 0.440000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="wall_feat_026_col">
+          <pose>71.123040 -0.850913 1.100000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.374633 0.176023 2.200000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_feat_026_vis">
+          <pose>71.123040 -0.850913 1.100000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.374633 0.176023 2.200000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.480000 0.460000 0.440000 1.000000</ambient>
+            <diffuse>0.480000 0.460000 0.440000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="ramp_00_col">
+          <pose>7.763024 0.000000 0.234711 0.000000 -0.174533 0.000000</pose>
+          <geometry>
+            <box>
+              <size>3.553993 1.800000 0.150000</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>1.000000</mu>
+                <mu2>1.000000</mu2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="ramp_00_vis">
+          <pose>7.763024 0.000000 0.234711 0.000000 -0.174533 0.000000</pose>
+          <geometry>
+            <box>
+              <size>3.553993 1.800000 0.150000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.470000 0.460000 0.440000 1.000000</ambient>
+            <diffuse>0.470000 0.460000 0.440000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="ramp_00_landing_col">
+          <pose>10.250000 0.000000 0.233572 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>1.500000 1.800000 0.767144</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>1.000000</mu>
+                <mu2>1.000000</mu2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="ramp_00_landing_vis">
+          <pose>10.250000 0.000000 0.233572 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>1.500000 1.800000 0.767144</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.470000 0.460000 0.440000 1.000000</ambient>
+            <diffuse>0.470000 0.460000 0.440000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="ramp_01_col">
+          <pose>12.736976 0.000000 0.234711 0.000000 0.174533 0.000000</pose>
+          <geometry>
+            <box>
+              <size>3.553993 1.800000 0.150000</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>1.000000</mu>
+                <mu2>1.000000</mu2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="ramp_01_vis">
+          <pose>12.736976 0.000000 0.234711 0.000000 0.174533 0.000000</pose>
+          <geometry>
+            <box>
+              <size>3.553993 1.800000 0.150000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.470000 0.460000 0.440000 1.000000</ambient>
+            <diffuse>0.470000 0.460000 0.440000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+  </world>
+</sdf>

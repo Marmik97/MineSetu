@@ -1,0 +1,471 @@
+{
+  "world_id": "mine_combined",
+  "seed": 1,
+  "start": [
+    1.0,
+    0.0,
+    0.0
+  ],
+  "height_m": 2.2,
+  "wall_roughness_m": 0.25,
+  "wall_roughness_seed": 10001,
+  "rubble_height_max_m": null,
+  "num_wall_features": 27,
+  "ramps": [
+    {
+      "id": "ramp_00",
+      "start": [
+        6.0,
+        0.0
+      ],
+      "end": [
+        9.5,
+        0.0
+      ],
+      "yaw": 0.0,
+      "angle_deg": 10.0,
+      "length": 3.5,
+      "width": 1.8,
+      "landing_start_m": 5.0,
+      "landing_end_m": 1.5,
+      "z_start": 0.0,
+      "z_end": 0.617144,
+      "direction": "up",
+      "top_landing_length_m": 1.5
+    },
+    {
+      "id": "ramp_01",
+      "start": [
+        11.0,
+        0.0
+      ],
+      "end": [
+        14.5,
+        0.0
+      ],
+      "yaw": 0.0,
+      "angle_deg": 10.0,
+      "length": 3.5,
+      "width": 1.8,
+      "landing_start_m": 1.5,
+      "landing_end_m": 9.5,
+      "z_start": 0.617144,
+      "z_end": 0.0,
+      "direction": "down",
+      "top_landing_length_m": 0.0
+    }
+  ],
+  "rockfall": [
+    {
+      "event_id": "rockfall_00",
+      "variant": "partial",
+      "t_spawn_s": 30.0,
+      "center": [
+        62.521876,
+        -1.662901
+      ],
+      "corridor_width_m": 1.8,
+      "passage_width_m": 0.971397,
+      "expected_unreachable": false,
+      "boulders": [
+        {
+          "id": "rockfall_00_b0",
+          "pos": [
+            62.071876,
+            -1.187202
+          ],
+          "size": [
+            0.475361,
+            0.808603,
+            0.6037
+          ]
+        },
+        {
+          "id": "rockfall_00_b1",
+          "pos": [
+            62.521876,
+            -1.097686
+          ],
+          "size": [
+            0.44823,
+            0.629571,
+            0.642172
+          ]
+        },
+        {
+          "id": "rockfall_00_b2",
+          "pos": [
+            62.971876,
+            -1.145459
+          ],
+          "size": [
+            0.492002,
+            0.725116,
+            0.657223
+          ]
+        }
+      ]
+    }
+  ],
+  "sections": {
+    "corridor_long": {
+      "waypoints": [
+        [
+          5.0,
+          0.0,
+          0.0
+        ],
+        [
+          10.0,
+          0.0,
+          0.0
+        ],
+        [
+          15.0,
+          0.0,
+          0.0
+        ],
+        [
+          20.0,
+          0.0,
+          0.0
+        ],
+        [
+          23.0,
+          0.0,
+          0.0
+        ]
+      ]
+    },
+    "zigzag": {
+      "waypoints": [
+        [
+          33.0,
+          0.0,
+          0.0
+        ],
+        [
+          37.859812,
+          -0.5499,
+          -0.499234
+        ],
+        [
+          42.24956,
+          -2.943665,
+          -0.499234
+        ],
+        [
+          46.55332,
+          -2.987796,
+          0.572394
+        ],
+        [
+          50.751708,
+          -0.320653,
+          -0.797486
+        ],
+        [
+          54.244249,
+          -3.898663,
+          -0.797486
+        ],
+        [
+          57.965368,
+          -3.71397,
+          0.676138
+        ],
+        [
+          59.74188,
+          -2.288686,
+          0.676138
+        ]
+      ]
+    },
+    "loop": {
+      "waypoints": [
+        [
+          69.521876,
+          -1.662901,
+          0.0
+        ],
+        [
+          74.521876,
+          -1.662901,
+          0.0
+        ],
+        [
+          77.535928,
+          0.323047,
+          1.570796
+        ],
+        [
+          77.535928,
+          5.323047,
+          1.570796
+        ],
+        [
+          75.702553,
+          8.489672,
+          3.141593
+        ],
+        [
+          70.702553,
+          8.489672,
+          3.141593
+        ],
+        [
+          65.702553,
+          8.489672,
+          3.141593
+        ],
+        [
+          64.521876,
+          4.670349,
+          -1.570796
+        ],
+        [
+          64.521876,
+          -0.329651,
+          -1.570796
+        ],
+        [
+          82.468337,
+          4.163998,
+          0.151021
+        ]
+      ]
+    }
+  },
+  "goals": [
+    {
+      "id": "G01",
+      "section": "corridor_long",
+      "pos": [
+        5.0,
+        0.0,
+        0.0
+      ],
+      "expected_unreachable": false
+    },
+    {
+      "id": "G02",
+      "section": "corridor_long",
+      "pos": [
+        10.0,
+        0.0,
+        0.0
+      ],
+      "expected_unreachable": false
+    },
+    {
+      "id": "G03",
+      "section": "corridor_long",
+      "pos": [
+        15.0,
+        0.0,
+        0.0
+      ],
+      "expected_unreachable": false
+    },
+    {
+      "id": "G04",
+      "section": "corridor_long",
+      "pos": [
+        20.0,
+        0.0,
+        0.0
+      ],
+      "expected_unreachable": false
+    },
+    {
+      "id": "G05",
+      "section": "corridor_long",
+      "pos": [
+        23.0,
+        0.0,
+        0.0
+      ],
+      "expected_unreachable": false
+    },
+    {
+      "id": "G06",
+      "section": "zigzag",
+      "pos": [
+        33.0,
+        0.0,
+        0.0
+      ],
+      "expected_unreachable": false
+    },
+    {
+      "id": "G07",
+      "section": "zigzag",
+      "pos": [
+        37.859812,
+        -0.5499,
+        -0.499234
+      ],
+      "expected_unreachable": false
+    },
+    {
+      "id": "G08",
+      "section": "zigzag",
+      "pos": [
+        42.24956,
+        -2.943665,
+        -0.499234
+      ],
+      "expected_unreachable": false
+    },
+    {
+      "id": "G09",
+      "section": "zigzag",
+      "pos": [
+        46.55332,
+        -2.987796,
+        0.572394
+      ],
+      "expected_unreachable": false
+    },
+    {
+      "id": "G10",
+      "section": "zigzag",
+      "pos": [
+        50.751708,
+        -0.320653,
+        -0.797486
+      ],
+      "expected_unreachable": false
+    },
+    {
+      "id": "G11",
+      "section": "zigzag",
+      "pos": [
+        54.244249,
+        -3.898663,
+        -0.797486
+      ],
+      "expected_unreachable": false
+    },
+    {
+      "id": "G12",
+      "section": "zigzag",
+      "pos": [
+        57.965368,
+        -3.71397,
+        0.676138
+      ],
+      "expected_unreachable": false
+    },
+    {
+      "id": "G13",
+      "section": "zigzag",
+      "pos": [
+        59.74188,
+        -2.288686,
+        0.676138
+      ],
+      "expected_unreachable": false
+    },
+    {
+      "id": "G14",
+      "section": "loop",
+      "pos": [
+        69.521876,
+        -1.662901,
+        0.0
+      ],
+      "expected_unreachable": false
+    },
+    {
+      "id": "G15",
+      "section": "loop",
+      "pos": [
+        74.521876,
+        -1.662901,
+        0.0
+      ],
+      "expected_unreachable": false
+    },
+    {
+      "id": "G16",
+      "section": "loop",
+      "pos": [
+        77.535928,
+        0.323047,
+        1.570796
+      ],
+      "expected_unreachable": false
+    },
+    {
+      "id": "G17",
+      "section": "loop",
+      "pos": [
+        77.535928,
+        5.323047,
+        1.570796
+      ],
+      "expected_unreachable": false
+    },
+    {
+      "id": "G18",
+      "section": "loop",
+      "pos": [
+        75.702553,
+        8.489672,
+        3.141593
+      ],
+      "expected_unreachable": false
+    },
+    {
+      "id": "G19",
+      "section": "loop",
+      "pos": [
+        70.702553,
+        8.489672,
+        3.141593
+      ],
+      "expected_unreachable": false
+    },
+    {
+      "id": "G20",
+      "section": "loop",
+      "pos": [
+        65.702553,
+        8.489672,
+        3.141593
+      ],
+      "expected_unreachable": false
+    },
+    {
+      "id": "G21",
+      "section": "loop",
+      "pos": [
+        64.521876,
+        4.670349,
+        -1.570796
+      ],
+      "expected_unreachable": false
+    },
+    {
+      "id": "G22",
+      "section": "loop",
+      "pos": [
+        64.521876,
+        -0.329651,
+        -1.570796
+      ],
+      "expected_unreachable": false
+    },
+    {
+      "id": "G23",
+      "section": "loop",
+      "pos": [
+        82.468337,
+        4.163998,
+        0.151021
+      ],
+      "expected_unreachable": false
+    }
+  ]
+}

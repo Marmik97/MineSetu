@@ -1,0 +1,230 @@
+version: "0.1.0"
+
+frames:
+  tf_chain:
+    - map
+    - odom
+    - base_link
+  base_link_definition: "floor projection of the track-center midpoint, x forward, y left, z up"
+  sensor_frames:
+    - lidar_link
+    - imu_link
+    - tof_front_left_link
+    - tof_front_right_link
+    - tof_left_link
+    - tof_right_link
+    - tof_fwd_left_link
+    - tof_fwd_center_link
+    - tof_fwd_right_link
+    - tof_cliff_left_link
+    - tof_cliff_right_link
+    - camera_link
+    - camera_optical_frame
+    - video_cam_link
+    - video_cam_optical_frame
+    - gas_intake_link
+
+run_control:
+  launch_args:
+    sim:
+      allowed: ["gz", "mujoco", "hw"]
+      default: "gz"
+      notes: "sim:=hw runs hw_bridge publishing the same contract topics"
+    world_id:
+      type: "string"
+      default: "empty"
+    world_seed:
+      type: "int"
+      default: 0
+    gui:
+      type: "bool"
+      default: false
+  services:
+    reset:
+      name: "/sim/reset"
+      type: "std_srvs/srv/Trigger"
+      reserved: true
+
+topics:
+  - topic: "/scan_raw"
+    type: "sensor_msgs/msg/LaserScan"
+    rate_hz: 8.0
+    rate_min_hz: 7.5
+    rate_max_hz: 8.5
+    frame: "lidar_link"
+    record: true
+    notes: "Raw 360 deg LiDAR scan, 1080 samples/rev (0.333 deg), 0.15-12 m, Sensitivity mode"
+
+  - topic: "/scan"
+    type: "sensor_msgs/msg/LaserScan"
+    rate_hz: 8.0
+    rate_min_hz: 7.5
+    rate_max_hz: 8.5
+    frame: "lidar_link"
+    record: true
+    implemented: false
+    notes: "LiDAR scan after self-mask and synthetic degradation node"
+
+  - topic: "/imu/data"
+    type: "sensor_msgs/msg/Imu"
+    rate_hz: 100.0
+    frame: "imu_link"
+    record: true
+
+  - topic: "/wheel/odom"
+    type: "nav_msgs/msg/Odometry"
+    rate_hz: 50.0
+    frame: "odom"
+    child_frame: "base_link"
+    record: true
+    notes: "DiffDrive odometry with injected noise/slip"
+
+  - topic: "/tof/front_left"
+    type: "sensor_msgs/msg/Range"
+    rate_hz: 30.0
+    frame: "tof_front_left_link"
+    record: true
+
+  - topic: "/tof/front_right"
+    type: "sensor_msgs/msg/Range"
+    rate_hz: 30.0
+    frame: "tof_front_right_link"
+    record: true
+
+  - topic: "/tof/left"
+    type: "sensor_msgs/msg/Range"
+    rate_hz: 30.0
+    frame: "tof_left_link"
+    record: true
+
+  - topic: "/tof/right"
+    type: "sensor_msgs/msg/Range"
+    rate_hz: 30.0
+    frame: "tof_right_link"
+    record: true
+
+  - topic: "/tof/fwd_left"
+    type: "sensor_msgs/msg/Range"
+    rate_hz: 20.0
+    frame: "tof_fwd_left_link"
+    record: true
+    notes: "Forward-left low ToF (assumed VL53L1X-like placeholder)"
+
+  - topic: "/tof/fwd_center"
+    type: "sensor_msgs/msg/Range"
+    rate_hz: 20.0
+    frame: "tof_fwd_center_link"
+    record: true
+    notes: "Forward-center low ToF (assumed VL53L1X-like placeholder)"
+
+  - topic: "/tof/fwd_right"
+    type: "sensor_msgs/msg/Range"
+    rate_hz: 20.0
+    frame: "tof_fwd_right_link"
+    record: true
+    notes: "Forward-right low ToF (assumed VL53L1X-like placeholder)"
+
+  - topic: "/tof/cliff_left"
+    type: "sensor_msgs/msg/Range"
+    rate_hz: 20.0
+    frame: "tof_cliff_left_link"
+    record: true
+    notes: "Downward-left cliff ToF (assumed VL53L1X short-mode placeholder)"
+
+  - topic: "/tof/cliff_right"
+    type: "sensor_msgs/msg/Range"
+    rate_hz: 20.0
+    frame: "tof_cliff_right_link"
+    record: true
+    notes: "Downward-right cliff ToF (assumed VL53L1X short-mode placeholder)"
+
+  - topic: "/camera/image_raw"
+    type: "sensor_msgs/msg/Image"
+    rate_hz: 30.0
+    frame: "camera_optical_frame"
+    record: false
+    notes: "OV9782 1280x800 70deg H FoV"
+
+  - topic: "/camera/camera_info"
+    type: "sensor_msgs/msg/CameraInfo"
+    rate_hz: 30.0
+    frame: "camera_optical_frame"
+    record: false
+
+  - topic: "/video_cam/image_raw"
+    type: "sensor_msgs/msg/Image"
+    rate_hz: 20.0
+    frame: "video_cam_optical_frame"
+    record: false
+    optional: true
+    notes: "Optional chase camera for demo recording (enabled only when video_cam:=true)"
+
+  - topic: "/cmd_vel_in"
+    type: "geometry_msgs/msg/Twist"
+    rate_hz: 20.0
+    check_rate: false
+    frame: "base_link"
+    record: true
+    notes: "Pre-safety velocity command"
+
+  - topic: "/cmd_vel"
+    type: "geometry_msgs/msg/Twist"
+    rate_hz: 20.0
+    check_rate: false
+    frame: "base_link"
+    record: true
+    notes: "Post-safety velocity command"
+
+  - topic: "/clock"
+    type: "rosgraph_msgs/msg/Clock"
+    rate_hz: 1000.0
+    frame: ""
+    record: true
+    notes: "Simulation clock at 1 ms physics step"
+
+  - topic: "/events"
+    type: "rover_interfaces/msg/Event"
+    rate_hz: 0.0
+    frame: ""
+    record: true
+    implemented: false
+    notes: "Event-driven structured log stream"
+
+  - topic: "/ground_truth/pose"
+    type: "geometry_msgs/msg/PoseStamped"
+    rate_hz: 50.0
+    frame: "map"
+    record: true
+    metrics_only: true
+    notes: "Metrics only; stack packages must never read"
+
+  - topic: "/ground_truth/map"
+    type: "nav_msgs/msg/OccupancyGrid"
+    rate_hz: 0.0
+    frame: "map"
+    record: true
+    implemented: false
+    metrics_only: true
+    notes: "Latched ground-truth map; metrics only; stack packages must never read"
+
+reserved_topics:
+  - topic: "/gas/*"
+    type: "rover_interfaces/msg/GasReading"
+    rate_hz: 0.0
+    frame: "gas_intake_link"
+    record: true
+    reserved: true
+
+  - topic: "/arm/*"
+    type: "reserved"
+    rate_hz: 0.0
+    frame: "base_link"
+    record: false
+    reserved: true
+
+  - topic: "/health"
+    type: "reserved"
+    rate_hz: 1.0
+    frame: ""
+    record: true
+    reserved: true

@@ -1,0 +1,22 @@
+# Chase camera configuration for demo video recording.
+# Enabled only when launch arg video_cam:=true (default false).
+# Boom length |x| = 0.80 m <= 0.80 m keeps the camera inside a 1.80 m corridor
+# during in-place rotation (0.10 m wall margin).
+
+video_cam:
+  frame: "video_cam_link"
+  optical_frame: "video_cam_optical_frame"
+  parent_frame: "base_link"
+  topic: "/video_cam/image_raw"
+  camera_info_topic: "/video_cam/camera_info"
+  width_px: 1280
+  height_px: 720
+  fps: 20.0
+  format: "R8G8B8"
+  encoding: "rgb8"
+  hfov_deg: 80.0
+  clip_near_m: 0.05
+  clip_far_m: 50.0
+  pose:
+    xyz: [-0.80, 0.0, 0.70]
+    rpy: [0.0, 0.45, 0.0]

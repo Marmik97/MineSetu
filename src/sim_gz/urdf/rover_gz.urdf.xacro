@@ -1,0 +1,488 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="rover">
+
+  <xacro:arg name="rover_config" default="$(find rover_description)/../../../../config/rover.yaml"/>
+  <xacro:arg name="sensors_config" default="$(find sim_gz)/../../../../config/sensors.yaml"/>
+  <xacro:arg name="cad_config" default="$(find sim_gz)/../../../../config/cad_rover.yaml"/>
+  <xacro:arg name="video_cam_config" default="$(find sim_gz)/../../../../config/video_cam.yaml"/>
+  <xacro:arg name="look_config" default="$(find sim_gz)/../../../../config/look.yaml"/>
+  <xacro:arg name="support_model" default=""/>
+  <xacro:arg name="cad_visual" default="false"/>
+  <xacro:arg name="video_cam" default="false"/>
+  <xacro:arg name="look" default="false"/>
+
+  <xacro:include filename="$(find rover_description)/urdf/rover.urdf.xacro"/>
+
+  <xacro:property name="rcfg" value="${xacro.load_yaml('$(arg rover_config)')}"/>
+  <xacro:property name="scfg" value="${xacro.load_yaml('$(arg sensors_config)')}"/>
+  <xacro:property name="cadcfg" value="${xacro.load_yaml('$(arg cad_config)')}"/>
+  <xacro:property name="gz_sup_model" value="${'$(arg support_model)' if '$(arg support_model)' != '' else rcfg['rover']['support_model']['value']}"/>
+  <xacro:property name="gz_use_video_cam" value="${'$(arg video_cam)'.lower() in ('true', '1', 'yes')}"/>
+  <xacro:property name="gz_use_look" value="${'$(arg look)'.lower() in ('true', '1', 'yes')}"/>
+
+  <!-- Drivetrain Gazebo params -->
+  <xacro:property name="gz_wheel_r" value="${rcfg['drivetrain']['wheel_radius_m']['value']}"/>
+  <xacro:property name="gz_track_sep" value="${rcfg['drivetrain']['track_separation_m']['value']}"/>
+  <xacro:property name="gz_sep_scale" value="${rcfg['drivetrain']['separation_scale']['value']}"/>
+  <xacro:property name="gz_odom_hz" value="${rcfg['drivetrain']['odom_publish_hz']['value']}"/>
+  <xacro:property name="gz_max_lin_v" value="${rcfg['drivetrain']['max_linear_velocity_mps']['value']}"/>
+  <xacro:property name="gz_max_ang_v" value="${rcfg['drivetrain']['max_angular_velocity_radps']['value']}"/>
+  <xacro:property name="gz_max_lin_a" value="${rcfg['drivetrain']['max_linear_accel_mps2']['value']}"/>
+  <xacro:property name="gz_max_ang_a" value="${rcfg['drivetrain']['max_angular_accel_radps2']['value']}"/>
+  <xacro:property name="gz_gt_pose_hz" value="${rcfg['ground_truth']['pose_publish_hz']['value']}"/>
+  <xacro:property name="gz_wheel_mu1" value="${rcfg['sim']['wheel_friction_mu1']['value']}"/>
+  <xacro:property name="gz_wheel_mu2" value="${rcfg['sim']['wheel_friction_mu2']['value']}"/>
+  <xacro:property name="gz_caster_mu1" value="${rcfg['sim']['caster_friction_mu1']['value']}"/>
+  <xacro:property name="gz_caster_mu2" value="${rcfg['sim']['caster_friction_mu2']['value']}"/>
+  <xacro:property name="gz_gt_dims" value="${rcfg['sim']['gt_odom_dimensions']['value']}"/>
+  <xacro:property name="gz_gt_noise" value="${rcfg['sim']['gt_odom_gaussian_noise']['value']}"/>
+
+  <!-- Sensor params from config/sensors.yaml -->
+  <xacro:property name="lidar" value="${scfg['rplidar_a1']}"/>
+  <xacro:property name="imu" value="${scfg['bno085']}"/>
+  <xacro:property name="cam" value="${scfg['ov9782']}"/>
+
+  <xacro:property name="cam_hfov_rad" value="${cam['hfov_deg']['value'] * pi / 180.0}"/>
+
+  <!-- Contact friction & drive plugin selected by rover.support_model -->
+  <xacro:if value="${gz_sup_model == 'wheeled'}">
+    <gazebo reference="left_wheel_link">
+      <mu1>${gz_wheel_mu1}</mu1>
+      <mu2>${gz_wheel_mu2}</mu2>
+    </gazebo>
+    <gazebo reference="right_wheel_link">
+      <mu1>${gz_wheel_mu1}</mu1>
+      <mu2>${gz_wheel_mu2}</mu2>
+    </gazebo>
+    <gazebo reference="front_caster_link">
+      <mu1>${gz_caster_mu1}</mu1>
+      <mu2>${gz_caster_mu2}</mu2>
+    </gazebo>
+    <gazebo reference="rear_caster_link">
+      <mu1>${gz_caster_mu1}</mu1>
+      <mu2>${gz_caster_mu2}</mu2>
+    </gazebo>
+
+    <gazebo>
+      <plugin filename="ignition-gazebo-diff-drive-system" name="gz::sim::systems::DiffDrive">
+        <left_joint>left_wheel_joint</left_joint>
+        <right_joint>right_wheel_joint</right_joint>
+        <wheel_separation>${gz_track_sep * gz_sep_scale}</wheel_separation>
+        <wheel_radius>${gz_wheel_r}</wheel_radius>
+        <odom_publish_frequency>${gz_odom_hz}</odom_publish_frequency>
+        <topic>/cmd_vel</topic>
+        <odom_topic>/wheel/odom</odom_topic>
+        <tf_topic>/sim/diff_drive_tf_unused</tf_topic>
+        <frame_id>odom</frame_id>
+        <child_frame_id>base_link</child_frame_id>
+        <max_linear_velocity>${gz_max_lin_v}</max_linear_velocity>
+        <min_linear_velocity>${-gz_max_lin_v}</min_linear_velocity>
+        <max_angular_velocity>${gz_max_ang_v}</max_angular_velocity>
+        <min_angular_velocity>${-gz_max_ang_v}</min_angular_velocity>
+        <max_linear_acceleration>${gz_max_lin_a}</max_linear_acceleration>
+        <min_linear_acceleration>${-gz_max_lin_a}</min_linear_acceleration>
+        <max_angular_acceleration>${gz_max_ang_a}</max_angular_acceleration>
+        <min_angular_acceleration>${-gz_max_ang_a}</min_angular_acceleration>
+      </plugin>
+
+      <plugin filename="ignition-gazebo-joint-state-publisher-system" name="gz::sim::systems::JointStatePublisher">
+        <topic>/joint_states</topic>
+        <joint_name>left_wheel_joint</joint_name>
+        <joint_name>right_wheel_joint</joint_name>
+      </plugin>
+    </gazebo>
+  </xacro:if>
+
+  <xacro:if value="${gz_sup_model == 'tracked_plugin'}">
+    <xacro:property name="gz_tp" value="${rcfg['tracked_plugin']}"/>
+    <gazebo reference="left_track_joint">
+      <preserveFixedJoint>true</preserveFixedJoint>
+    </gazebo>
+    <gazebo reference="right_track_joint">
+      <preserveFixedJoint>true</preserveFixedJoint>
+    </gazebo>
+    <gazebo reference="left_track_link">
+      <mu1>${gz_tp['track_mu1']['value']}</mu1>
+      <mu2>${gz_tp['track_mu2']['value']}</mu2>
+      <fdir1>0 1 0</fdir1>
+    </gazebo>
+    <gazebo reference="right_track_link">
+      <mu1>${gz_tp['track_mu1']['value']}</mu1>
+      <mu2>${gz_tp['track_mu2']['value']}</mu2>
+      <fdir1>0 1 0</fdir1>
+    </gazebo>
+    <gazebo>
+      <plugin filename="ignition-gazebo-tracked-vehicle-system" name="gz::sim::systems::TrackedVehicle">
+        <left_track><link>left_track_link</link></left_track>
+        <right_track><link>right_track_link</link></right_track>
+        <tracks_separation>${gz_tp['track_separation_m']['value']}</tracks_separation>
+        <tracks_height>${gz_tp['track_height_m']['value']}</tracks_height>
+        <steering_efficiency>${gz_tp['steering_efficiency']['value']}</steering_efficiency>
+        <odom_publish_frequency>${gz_odom_hz}</odom_publish_frequency>
+        <odom_topic>/wheel/odom</odom_topic>
+        <tf_topic>/sim/tracked_tf_unused</tf_topic>
+        <frame_id>odom</frame_id>
+        <child_frame_id>base_link</child_frame_id>
+        <linear_velocity>
+          <min_velocity>${-gz_max_lin_v}</min_velocity>
+          <max_velocity>${gz_max_lin_v}</max_velocity>
+          <min_acceleration>${-gz_max_lin_a}</min_acceleration>
+          <max_acceleration>${gz_max_lin_a}</max_acceleration>
+        </linear_velocity>
+        <angular_velocity>
+          <min_velocity>${-gz_max_ang_v}</min_velocity>
+          <max_velocity>${gz_max_ang_v}</max_velocity>
+          <min_acceleration>${-gz_max_ang_a}</min_acceleration>
+          <max_acceleration>${gz_max_ang_a}</max_acceleration>
+        </angular_velocity>
+      </plugin>
+      <plugin filename="ignition-gazebo-track-controller-system" name="gz::sim::systems::TrackController">
+        <link>left_track_link</link>
+        <min_velocity>${-gz_max_lin_v}</min_velocity>
+        <max_velocity>${gz_max_lin_v}</max_velocity>
+      </plugin>
+      <plugin filename="ignition-gazebo-track-controller-system" name="gz::sim::systems::TrackController">
+        <link>right_track_link</link>
+        <min_velocity>${-gz_max_lin_v}</min_velocity>
+        <max_velocity>${gz_max_lin_v}</max_velocity>
+      </plugin>
+    </gazebo>
+  </xacro:if>
+
+  <xacro:if value="${gz_sup_model == 'tracked_wheels'}">
+    <xacro:property name="gz_tw" value="${rcfg['tracked_wheels']}"/>
+    <xacro:property name="gz_tw_mu1" value="${gz_tw['wheel_friction_mu1']['value']}"/>
+    <xacro:property name="gz_tw_mu2" value="${gz_tw['wheel_friction_mu2']['value']}"/>
+    <xacro:macro name="tw_fric" params="side idx">
+      <gazebo reference="${side}_track_w${idx}_link">
+        <mu1>${gz_tw_mu1}</mu1>
+        <mu2>${gz_tw_mu2}</mu2>
+      </gazebo>
+    </xacro:macro>
+    <xacro:macro name="tw_fric_loop" params="idx:=1">
+      <xacro:if value="${idx &lt;= 7}">
+        <xacro:tw_fric side="left" idx="${idx}"/>
+        <xacro:tw_fric side="right" idx="${idx}"/>
+        <xacro:tw_fric_loop idx="${idx + 1}"/>
+      </xacro:if>
+    </xacro:macro>
+    <xacro:tw_fric_loop idx="1"/>
+
+    <gazebo>
+      <plugin filename="ignition-gazebo-diff-drive-system" name="gz::sim::systems::DiffDrive">
+        <left_joint>left_track_w1_joint</left_joint>
+        <left_joint>left_track_w2_joint</left_joint>
+        <left_joint>left_track_w3_joint</left_joint>
+        <left_joint>left_track_w4_joint</left_joint>
+        <left_joint>left_track_w5_joint</left_joint>
+        <left_joint>left_track_w6_joint</left_joint>
+        <left_joint>left_track_w7_joint</left_joint>
+        <right_joint>right_track_w1_joint</right_joint>
+        <right_joint>right_track_w2_joint</right_joint>
+        <right_joint>right_track_w3_joint</right_joint>
+        <right_joint>right_track_w4_joint</right_joint>
+        <right_joint>right_track_w5_joint</right_joint>
+        <right_joint>right_track_w6_joint</right_joint>
+        <right_joint>right_track_w7_joint</right_joint>
+        <wheel_separation>${gz_tw['track_separation_m']['value']}</wheel_separation>
+        <wheel_radius>${gz_tw['wheel_radius_m']['value']}</wheel_radius>
+        <odom_publish_frequency>${gz_odom_hz}</odom_publish_frequency>
+        <topic>/cmd_vel</topic>
+        <odom_topic>/wheel/odom</odom_topic>
+        <tf_topic>/sim/diff_drive_tf_unused</tf_topic>
+        <frame_id>odom</frame_id>
+        <child_frame_id>base_link</child_frame_id>
+        <max_linear_velocity>${gz_max_lin_v}</max_linear_velocity>
+        <min_linear_velocity>${-gz_max_lin_v}</min_linear_velocity>
+        <max_angular_velocity>${gz_max_ang_v}</max_angular_velocity>
+        <min_angular_velocity>${-gz_max_ang_v}</min_angular_velocity>
+        <max_linear_acceleration>${gz_max_lin_a}</max_linear_acceleration>
+        <min_linear_acceleration>${-gz_max_lin_a}</min_linear_acceleration>
+        <max_angular_acceleration>${gz_max_ang_a}</max_angular_acceleration>
+        <min_angular_acceleration>${-gz_max_ang_a}</min_angular_acceleration>
+      </plugin>
+
+      <plugin filename="ignition-gazebo-joint-state-publisher-system" name="gz::sim::systems::JointStatePublisher">
+        <topic>/joint_states</topic>
+        <joint_name>left_track_w1_joint</joint_name>
+        <joint_name>right_track_w1_joint</joint_name>
+      </plugin>
+    </gazebo>
+  </xacro:if>
+
+  <xacro:if value="${gz_sup_model == 'cad_tracked'}">
+    <xacro:property name="gz_cad_sp" value="${cadcfg['tracks']['sim_profile']}"/>
+    <xacro:property name="gz_cad_mu1" value="${gz_cad_sp['wheel_friction_mu1']}"/>
+    <xacro:property name="gz_cad_mu2" value="${gz_cad_sp['wheel_friction_mu2']}"/>
+    <xacro:property name="gz_cad_nw" value="${len(gz_cad_sp['wheels_per_side'])}"/>
+
+    <xacro:macro name="cad_fric" params="side idx">
+      <gazebo reference="${side}_track_w${idx}_link">
+        <mu1>${gz_cad_mu1}</mu1>
+        <mu2>${gz_cad_mu2}</mu2>
+      </gazebo>
+    </xacro:macro>
+    <xacro:macro name="cad_fric_loop" params="idx:=1">
+      <xacro:if value="${idx &lt;= gz_cad_nw}">
+        <xacro:cad_fric side="left" idx="${idx}"/>
+        <xacro:cad_fric side="right" idx="${idx}"/>
+        <xacro:cad_fric_loop idx="${idx + 1}"/>
+      </xacro:if>
+    </xacro:macro>
+    <xacro:cad_fric_loop idx="1"/>
+
+    <xacro:macro name="cad_dd_joints" params="tag side idx:=1">
+      <xacro:if value="${idx &lt;= gz_cad_nw}">
+        <xacro:element xacro:name="${tag}">${side}_track_w${idx}_joint</xacro:element>
+        <xacro:cad_dd_joints tag="${tag}" side="${side}" idx="${idx + 1}"/>
+      </xacro:if>
+    </xacro:macro>
+
+    <gazebo>
+      <plugin filename="ignition-gazebo-diff-drive-system" name="gz::sim::systems::DiffDrive">
+        <xacro:cad_dd_joints tag="left_joint" side="left" idx="1"/>
+        <xacro:cad_dd_joints tag="right_joint" side="right" idx="1"/>
+        <wheel_separation>${cadcfg['tracks']['separation_m']}</wheel_separation>
+        <wheel_radius>${gz_cad_sp['wheel_radius_m']}</wheel_radius>
+        <odom_publish_frequency>${gz_odom_hz}</odom_publish_frequency>
+        <topic>/cmd_vel</topic>
+        <odom_topic>/wheel/odom</odom_topic>
+        <tf_topic>/sim/diff_drive_tf_unused</tf_topic>
+        <frame_id>odom</frame_id>
+        <child_frame_id>base_link</child_frame_id>
+        <max_linear_velocity>${gz_max_lin_v}</max_linear_velocity>
+        <min_linear_velocity>${-gz_max_lin_v}</min_linear_velocity>
+        <max_angular_velocity>${gz_max_ang_v}</max_angular_velocity>
+        <min_angular_velocity>${-gz_max_ang_v}</min_angular_velocity>
+        <max_linear_acceleration>${gz_max_lin_a}</max_linear_acceleration>
+        <min_linear_acceleration>${-gz_max_lin_a}</min_linear_acceleration>
+        <max_angular_acceleration>${gz_max_ang_a}</max_angular_acceleration>
+        <min_angular_acceleration>${-gz_max_ang_a}</min_angular_acceleration>
+      </plugin>
+
+      <plugin filename="ignition-gazebo-joint-state-publisher-system" name="gz::sim::systems::JointStatePublisher">
+        <topic>/joint_states</topic>
+        <joint_name>left_track_w2_joint</joint_name>
+        <joint_name>right_track_w2_joint</joint_name>
+      </plugin>
+    </gazebo>
+  </xacro:if>
+
+  <!-- Ground-truth model pose publisher (zero-noise OdometryPublisher -> gt_pose_relay -> /ground_truth/pose) -->
+  <gazebo>
+    <plugin filename="ignition-gazebo-odometry-publisher-system" name="ignition::gazebo::systems::OdometryPublisher">
+      <odom_frame>map</odom_frame>
+      <robot_base_frame>base_link</robot_base_frame>
+      <odom_publish_frequency>${gz_gt_pose_hz}</odom_publish_frequency>
+      <odom_topic>/sim/gt_odom</odom_topic>
+      <tf_topic>/sim/gt_tf_unused</tf_topic>
+      <dimensions>${gz_gt_dims}</dimensions>
+      <gaussian_noise>${gz_gt_noise}</gaussian_noise>
+    </plugin>
+  </gazebo>
+
+  <!-- 2D LiDAR (RPLIDAR A1) -->
+  <gazebo reference="lidar_link">
+    <sensor name="rplidar_a1" type="gpu_lidar">
+      <topic>/scan_raw</topic>
+      <ignition_frame_id>lidar_link</ignition_frame_id>
+      <update_rate>${lidar['scan_rate_nominal_hz']['value']}</update_rate>
+      <always_on>1</always_on>
+      <visualize>false</visualize>
+      <lidar>
+        <scan>
+          <horizontal>
+            <samples>${lidar['samples_per_scan']['value']}</samples>
+            <resolution>1</resolution>
+            <min_angle>${-pi}</min_angle>
+            <max_angle>${pi}</max_angle>
+          </horizontal>
+          <vertical>
+            <samples>1</samples>
+            <resolution>1</resolution>
+            <min_angle>0.0</min_angle>
+            <max_angle>0.0</max_angle>
+          </vertical>
+        </scan>
+        <range>
+          <min>${lidar['range_min_m']['value']}</min>
+          <max>${lidar['range_max_m']['value']}</max>
+          <resolution>${lidar['range_resolution_m']['value']}</resolution>
+        </range>
+        <noise>
+          <type>gaussian</type>
+          <mean>0.0</mean>
+          <stddev>${lidar['range_noise_stddev_m']['value']}</stddev>
+        </noise>
+      </lidar>
+    </sensor>
+  </gazebo>
+
+  <!-- Config-driven ToF narrow ray sensors from config/sensors.yaml -->
+  <xacro:macro name="tof_ray_sensor" params="name frame spec_name">
+    <xacro:property name="tspec" value="${scfg[spec_name]}"/>
+    <xacro:property name="thalf_fov" value="${(tspec['fov_deg']['value'] * pi / 180.0) / 2.0}"/>
+    <xacro:property name="tv_samples" value="${tspec['vertical_samples']['value'] if 'vertical_samples' in tspec else 1}"/>
+    <xacro:property name="tv_half_fov" value="${(tspec['vfov_deg']['value'] * pi / 180.0) / 2.0 if ('vfov_deg' in tspec and tv_samples > 1) else 0.0}"/>
+    <gazebo reference="${frame}">
+      <sensor name="tof_${name}" type="gpu_lidar">
+        <topic>/sim/tof/${name}_scan</topic>
+        <ignition_frame_id>${frame}</ignition_frame_id>
+        <update_rate>${tspec['rate_hz']['value']}</update_rate>
+        <always_on>1</always_on>
+        <visualize>false</visualize>
+        <lidar>
+          <scan>
+            <horizontal>
+              <samples>${tspec['ray_samples']['value']}</samples>
+              <resolution>1</resolution>
+              <min_angle>${-thalf_fov}</min_angle>
+              <max_angle>${thalf_fov}</max_angle>
+            </horizontal>
+            <vertical>
+              <samples>${tv_samples}</samples>
+              <resolution>1</resolution>
+              <min_angle>${-tv_half_fov}</min_angle>
+              <max_angle>${tv_half_fov}</max_angle>
+            </vertical>
+          </scan>
+          <range>
+            <min>${tspec['range_min_m']['value']}</min>
+            <max>${tspec['range_max_m']['value']}</max>
+            <resolution>${tspec['range_resolution_m']['value']}</resolution>
+          </range>
+          <noise>
+            <type>gaussian</type>
+            <mean>0.0</mean>
+            <stddev>${tspec['range_noise_stddev_m']['value']}</stddev>
+          </noise>
+        </lidar>
+      </sensor>
+    </gazebo>
+  </xacro:macro>
+
+  <xacro:macro name="tof_sensors_loop" params="idx:=0">
+    <xacro:if value="${idx &lt; len(scfg['tof_sensors'])}">
+      <xacro:property name="tentry" value="${scfg['tof_sensors'][idx]}"/>
+      <xacro:tof_ray_sensor name="${tentry['name']}" frame="${tentry['frame']}" spec_name="${tentry['spec']}"/>
+      <xacro:tof_sensors_loop idx="${idx + 1}"/>
+    </xacro:if>
+  </xacro:macro>
+  <xacro:tof_sensors_loop idx="0"/>
+
+  <!-- IMU (BNO085) -->
+  <gazebo reference="imu_link">
+    <sensor name="bno085" type="imu">
+      <topic>/imu/data</topic>
+      <ignition_frame_id>imu_link</ignition_frame_id>
+      <update_rate>${imu['rate_hz']['value']}</update_rate>
+      <always_on>1</always_on>
+      <visualize>false</visualize>
+      <imu>
+        <angular_velocity>
+          <x><noise type="gaussian"><mean>0.0</mean><stddev>${imu['gyro_noise_stddev_radps']['value']}</stddev></noise></x>
+          <y><noise type="gaussian"><mean>0.0</mean><stddev>${imu['gyro_noise_stddev_radps']['value']}</stddev></noise></y>
+          <z><noise type="gaussian"><mean>0.0</mean><stddev>${imu['gyro_noise_stddev_radps']['value']}</stddev></noise></z>
+        </angular_velocity>
+        <linear_acceleration>
+          <x><noise type="gaussian"><mean>0.0</mean><stddev>${imu['accel_noise_stddev_mps2']['value']}</stddev></noise></x>
+          <y><noise type="gaussian"><mean>0.0</mean><stddev>${imu['accel_noise_stddev_mps2']['value']}</stddev></noise></y>
+          <z><noise type="gaussian"><mean>0.0</mean><stddev>${imu['accel_noise_stddev_mps2']['value']}</stddev></noise></z>
+        </linear_acceleration>
+      </imu>
+    </sensor>
+  </gazebo>
+
+  <!-- Camera (OV9782 1280x800, 30 Hz, HFOV 70 deg) -->
+  <gazebo reference="camera_link">
+    <sensor name="ov9782" type="camera">
+      <topic>/camera/image_raw</topic>
+      <ignition_frame_id>camera_optical_frame</ignition_frame_id>
+      <update_rate>${cam['fps']['value']}</update_rate>
+      <always_on>1</always_on>
+      <visualize>false</visualize>
+      <camera>
+        <camera_info_topic>/camera/camera_info</camera_info_topic>
+        <optical_frame_id>camera_optical_frame</optical_frame_id>
+        <horizontal_fov>${cam_hfov_rad}</horizontal_fov>
+        <image>
+          <width>${cam['width_px']['value']}</width>
+          <height>${cam['height_px']['value']}</height>
+          <format>R8G8B8</format>
+        </image>
+        <clip>
+          <near>${cam['clip_near_m']['value']}</near>
+          <far>${cam['clip_far_m']['value']}</far>
+        </clip>
+        <lens>
+          <type>gnomonical</type>
+          <scale_to_hfov>true</scale_to_hfov>
+          <intrinsics>
+            <fx>${cam['fx']['value']}</fx>
+            <fy>${cam['fy']['value']}</fy>
+            <cx>${cam['cx']['value']}</cx>
+            <cy>${cam['cy']['value']}</cy>
+            <s>0.0</s>
+          </intrinsics>
+        </lens>
+      </camera>
+    </sensor>
+  </gazebo>
+
+  <!-- Optional chase camera sensor for video recording (video_cam:=true only) -->
+  <xacro:if value="${gz_use_video_cam}">
+    <xacro:property name="vcam" value="${xacro.load_yaml('$(arg video_cam_config)')['video_cam']}"/>
+    <xacro:property name="vcam_hfov_rad" value="${vcam['hfov_deg'] * pi / 180.0}"/>
+    <gazebo reference="${vcam['frame']}">
+      <sensor name="video_cam" type="camera">
+        <topic>${vcam['topic']}</topic>
+        <ignition_frame_id>${vcam['optical_frame']}</ignition_frame_id>
+        <update_rate>${vcam['fps']}</update_rate>
+        <always_on>1</always_on>
+        <visualize>false</visualize>
+        <camera>
+          <camera_info_topic>${vcam['camera_info_topic']}</camera_info_topic>
+          <optical_frame_id>${vcam['optical_frame']}</optical_frame_id>
+          <horizontal_fov>${vcam_hfov_rad}</horizontal_fov>
+          <image>
+            <width>${vcam['width_px']}</width>
+            <height>${vcam['height_px']}</height>
+            <format>${vcam['format']}</format>
+          </image>
+          <clip>
+            <near>${vcam['clip_near_m']}</near>
+            <far>${vcam['clip_far_m']}</far>
+          </clip>
+        </camera>
+      </sensor>
+    </gazebo>
+  </xacro:if>
+
+  <!-- Optional rover headlamp light-only element (look:=true only; no collision, no sensors) -->
+  <xacro:if value="${gz_use_look}">
+    <xacro:property name="hl" value="${xacro.load_yaml('$(arg look_config)')['headlamp']}"/>
+    <gazebo reference="${hl['parent_link']}">
+      <light name="rover_headlamp" type="${hl['type']}">
+        <pose>${hl['pose_xyz'][0]} ${hl['pose_xyz'][1]} ${hl['pose_xyz'][2]} ${hl['pose_rpy'][0]} ${hl['pose_rpy'][1]} ${hl['pose_rpy'][2]}</pose>
+        <cast_shadows>${'true' if hl['cast_shadows'] else 'false'}</cast_shadows>
+        <diffuse>${hl['diffuse_rgba'][0]} ${hl['diffuse_rgba'][1]} ${hl['diffuse_rgba'][2]} ${hl['diffuse_rgba'][3]}</diffuse>
+        <specular>${hl['specular_rgba'][0]} ${hl['specular_rgba'][1]} ${hl['specular_rgba'][2]} ${hl['specular_rgba'][3]}</specular>
+        <attenuation>
+          <range>${hl['attenuation_range_m']}</range>
+          <constant>${hl['attenuation_constant']}</constant>
+          <linear>${hl['attenuation_linear']}</linear>
+          <quadratic>${hl['attenuation_quadratic']}</quadratic>
+        </attenuation>
+        <direction>${hl['direction'][0]} ${hl['direction'][1]} ${hl['direction'][2]}</direction>
+        <xacro:if value="${hl['type'] == 'spot'}">
+          <spot>
+            <inner_angle>${hl['inner_angle_rad']}</inner_angle>
+            <outer_angle>${hl['outer_angle_rad']}</outer_angle>
+            <falloff>${hl['falloff']}</falloff>
+          </spot>
+        </xacro:if>
+      </light>
+    </gazebo>
+  </xacro:if>
+
+</robot>

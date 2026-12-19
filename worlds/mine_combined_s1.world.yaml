@@ -1,0 +1,823 @@
+world_id: mine_combined
+seed: 1
+start:
+- 1.0
+- 0.0
+- 0.0
+height: 2.2
+corridors:
+- points:
+  - - 0.0
+    - 0.0
+  - - 24.0
+    - 0.0
+  width: 1.8
+  closed: false
+- points:
+  - - 24.0
+    - 0.0
+  - - 28.0
+    - 0.0
+  width: 1.8
+  closed: false
+- points:
+  - - 28.0
+    - 0.0
+  - - 36.851391
+    - 0.0
+  - - 44.617688
+    - -4.235024
+  - - 50.72888
+    - -0.297266
+  - - 55.777415
+    - -5.46935
+  - - 60.521876
+    - -1.662901
+  width: 1.8
+  closed: false
+- points:
+  - - 60.521876
+    - -1.662901
+  - - 64.521876
+    - -1.662901
+  width: 1.8
+  closed: false
+- points:
+  - - 64.521876
+    - -1.662901
+  - - 77.535928
+    - -1.662901
+  - - 77.535928
+    - 8.489672
+  - - 64.521876
+    - 8.489672
+  width: 1.8
+  closed: true
+- points:
+  - - 77.535928
+    - 3.413386
+  - - 83.456955
+    - 4.314445
+  width: 1.8
+  closed: false
+features:
+  pits:
+  - center:
+    - 77.535928
+    - 6.475183
+    size:
+    - 0.5
+    - 0.5
+    depth: 0.6
+  - center:
+    - 21.0
+    - 0.0
+    size:
+    - 0.5
+    - 0.5
+    depth: 0.6
+  - center:
+    - 71.572588
+    - -1.662901
+    size:
+    - 0.5
+    - 0.5
+    depth: 0.6
+  rubble:
+  - pos:
+    - 64.521876
+    - 5.387811
+    size:
+    - 0.35
+    - 0.3
+    height: 0.050408
+  - pos:
+    - 23.0
+    - 0.0
+    size:
+    - 0.35
+    - 0.3
+    height: 0.06
+  - pos:
+    - 64.521876
+    - 2.366077
+    size:
+    - 0.35
+    - 0.3
+    height: 0.06
+  - pos:
+    - 26.0
+    - 0.0
+    size:
+    - 0.35
+    - 0.3
+    height: 0.057414
+  blocks:
+  - id: rockfall_00_b0
+    event_id: rockfall_00
+    variant: partial
+    pos: &id001
+    - 62.071876
+    - -1.187202
+    size: &id002
+    - 0.475361
+    - 0.808603
+    - 0.6037
+    t_spawn: 30.0
+  - id: rockfall_00_b1
+    event_id: rockfall_00
+    variant: partial
+    pos: &id003
+    - 62.521876
+    - -1.097686
+    size: &id004
+    - 0.44823
+    - 0.629571
+    - 0.642172
+    t_spawn: 30.0
+  - id: rockfall_00_b2
+    event_id: rockfall_00
+    variant: partial
+    pos: &id005
+    - 62.971876
+    - -1.145459
+    size: &id006
+    - 0.492002
+    - 0.725116
+    - 0.657223
+    t_spawn: 30.0
+  ramps:
+  - id: ramp_00
+    start:
+    - 6.0
+    - 0.0
+    end:
+    - 9.5
+    - 0.0
+    yaw: 0.0
+    angle_deg: 10.0
+    length: 3.5
+    width: 1.8
+    landing_start_m: 5.0
+    landing_end_m: 1.5
+    z_start: 0.0
+    z_end: 0.617144
+    direction: up
+    top_landing_length_m: 1.5
+  - id: ramp_01
+    start:
+    - 11.0
+    - 0.0
+    end:
+    - 14.5
+    - 0.0
+    yaw: 0.0
+    angle_deg: 10.0
+    length: 3.5
+    width: 1.8
+    landing_start_m: 1.5
+    landing_end_m: 9.5
+    z_start: 0.617144
+    z_end: 0.0
+    direction: down
+    top_landing_length_m: 0.0
+  markers:
+  - id: M01
+    surface: wall
+    pos:
+    - 80.881749
+    - 4.812683
+    - 1.21
+    normal:
+    - 0.150447
+    - -0.988618
+    - 0.0
+  - id: M02
+    surface: ceiling
+    pos:
+    - 6.0
+    - 0.0
+    - 2.18
+    normal:
+    - 0.0
+    - 0.0
+    - -1.0
+  - id: M03
+    surface: floor
+    pos:
+    - 12.0
+    - 0.0
+    - 0.02
+    normal:
+    - 0.0
+    - 0.0
+    - 1.0
+  - id: M04
+    surface: wall
+    pos:
+    - 53.165359
+    - -4.053199
+    - 1.21
+    normal:
+    - 0.715602
+    - 0.698508
+    - 0.0
+  - id: M05
+    surface: ceiling
+    pos:
+    - 55.807715
+    - -5.44504
+    - 2.18
+    normal:
+    - 0.0
+    - 0.0
+    - -1.0
+  - id: M06
+    surface: floor
+    pos:
+    - 74.514194
+    - 8.489672
+    - 0.02
+    normal:
+    - 0.0
+    - 0.0
+    - 1.0
+  gas_sources:
+  - pos:
+    - 69.81372
+    - 8.489672
+    - 0.55
+    species: CH4
+    strength: 0.554231
+  - pos:
+    - 38.041862
+    - -0.649173
+    - 0.55
+    species: CO
+    strength: 0.367425
+  rockfall:
+  - event_id: rockfall_00
+    variant: partial
+    t_spawn_s: 30.0
+    center:
+    - 62.521876
+    - -1.662901
+    corridor_width_m: 1.8
+    passage_width_m: 0.971397
+    expected_unreachable: false
+    boulders:
+    - id: rockfall_00_b0
+      pos: *id001
+      size: *id002
+    - id: rockfall_00_b1
+      pos: *id003
+      size: *id004
+    - id: rockfall_00_b2
+      pos: *id005
+      size: *id006
+  wall_features:
+  - id: WF01
+    kind: boulder
+    pos:
+    - 52.24586
+    - -0.684923
+    size:
+    - 0.485394
+    - 0.170454
+    - 2.2
+    yaw: -0.797486
+    protrusion: 0.170454
+    z_min: 0.0
+    z_max: 2.2
+  - id: WF02
+    kind: boulder
+    pos:
+    - 63.709789
+    - 0.682403
+    size:
+    - 0.610332
+    - 0.175826
+    - 2.2
+    yaw: 1.570796
+    protrusion: 0.175826
+    z_min: 0.0
+    z_max: 2.2
+  - id: WF03
+    kind: bulge
+    pos:
+    - 63.673592
+    - 7.373815
+    size:
+    - 0.849318
+    - 0.103432
+    - 2.2
+    yaw: 1.570796
+    protrusion: 0.103432
+    z_min: 0.0
+    z_max: 2.2
+  - id: WF04
+    kind: boulder
+    pos:
+    - 74.314933
+    - 9.325722
+    size:
+    - 0.367879
+    - 0.1279
+    - 2.2
+    yaw: 0.0
+    protrusion: 0.1279
+    z_min: 0.0
+    z_max: 2.2
+  - id: WF05
+    kind: bulge
+    pos:
+    - 78.375851
+    - 7.258955
+    size:
+    - 0.80704
+    - 0.120154
+    - 2.2
+    yaw: -1.570796
+    protrusion: 0.120154
+    z_min: 0.0
+    z_max: 2.2
+  - id: WF06
+    kind: boulder
+    pos:
+    - 79.642513
+    - 4.554754
+    size:
+    - 0.46374
+    - 0.177106
+    - 2.2
+    yaw: 0.151021
+    protrusion: 0.177106
+    z_min: 0.0
+    z_max: 2.2
+  - id: WF07
+    kind: boulder
+    pos:
+    - 81.131344
+    - 3.151419
+    size:
+    - 0.533392
+    - 0.200188
+    - 2.2
+    yaw: -2.990572
+    protrusion: 0.200188
+    z_min: 0.0
+    z_max: 2.2
+  - id: WF08
+    kind: boulder
+    pos:
+    - 78.34786
+    - 1.53204
+    size:
+    - 0.358398
+    - 0.176135
+    - 2.2
+    yaw: -1.570796
+    protrusion: 0.176135
+    z_min: 0.0
+    z_max: 2.2
+  - id: WF09
+    kind: bulge
+    pos:
+    - 72.653946
+    - -2.468885
+    size:
+    - 0.965494
+    - 0.188032
+    - 2.2
+    yaw: 3.141593
+    protrusion: 0.188032
+    z_min: 0.0
+    z_max: 2.2
+  - id: WF10
+    kind: boulder
+    pos:
+    - 68.085482
+    - -2.456085
+    size:
+    - 0.685991
+    - 0.213631
+    - 2.2
+    yaw: 3.141593
+    protrusion: 0.213631
+    z_min: 0.0
+    z_max: 2.2
+  - id: WF11
+    kind: bulge
+    pos:
+    - 52.640102
+    - -3.422811
+    size:
+    - 1.404253
+    - 0.168912
+    - 2.2
+    yaw: 2.344107
+    protrusion: 0.168912
+    z_min: 0.0
+    z_max: 2.2
+  - id: WF12
+    kind: boulder
+    pos:
+    - 49.377944
+    - -2.158376
+    size:
+    - 0.552333
+    - 0.134538
+    - 2.2
+    yaw: -2.569198
+    protrusion: 0.134538
+    z_min: 0.0
+    z_max: 2.2
+  - id: WF13
+    kind: bulge
+    pos:
+    - 39.273917
+    - -2.280217
+    size:
+    - 1.419882
+    - 0.115751
+    - 2.2
+    yaw: 2.642359
+    protrusion: 0.115751
+    z_min: 0.0
+    z_max: 2.2
+  - id: WF14
+    kind: bulge
+    pos:
+    - 35.508835
+    - -0.853069
+    size:
+    - 0.9536
+    - 0.093862
+    - 2.2
+    yaw: 3.141593
+    protrusion: 0.093862
+    z_min: 0.0
+    z_max: 2.2
+  - id: WF15
+    kind: bulge
+    pos:
+    - 31.588597
+    - -0.840926
+    size:
+    - 1.495421
+    - 0.118149
+    - 2.2
+    yaw: 3.141593
+    protrusion: 0.118149
+    z_min: 0.0
+    z_max: 2.2
+  - id: WF16
+    kind: bulge
+    pos:
+    - 26.349729
+    - -0.81423
+    size:
+    - 0.81045
+    - 0.17154
+    - 2.2
+    yaw: 3.141593
+    protrusion: 0.17154
+    z_min: 0.0
+    z_max: 2.2
+  - id: WF17
+    kind: boulder
+    pos:
+    - 21.702251
+    - -0.794129
+    size:
+    - 0.452869
+    - 0.211742
+    - 2.2
+    yaw: 3.141593
+    protrusion: 0.211742
+    z_min: 0.0
+    z_max: 2.2
+  - id: WF18
+    kind: bulge
+    pos:
+    - 17.386414
+    - -0.794789
+    size:
+    - 1.786925
+    - 0.210422
+    - 2.2
+    yaw: 3.141593
+    protrusion: 0.210422
+    z_min: 0.0
+    z_max: 2.2
+  - id: WF19
+    kind: boulder
+    pos:
+    - 3.494464
+    - -0.794604
+    size:
+    - 0.582883
+    - 0.210791
+    - 2.2
+    yaw: 3.141593
+    protrusion: 0.210791
+    z_min: 0.0
+    z_max: 2.2
+  - id: WF20
+    kind: bulge
+    pos:
+    - 3.545165
+    - 0.846092
+    size:
+    - 1.424722
+    - 0.107816
+    - 2.2
+    yaw: 0.0
+    protrusion: 0.107816
+    z_min: 0.0
+    z_max: 2.2
+  - id: WF21
+    kind: boulder
+    pos:
+    - 17.629228
+    - 0.834583
+    size:
+    - 0.494661
+    - 0.130835
+    - 2.2
+    yaw: 0.0
+    protrusion: 0.130835
+    z_min: 0.0
+    z_max: 2.2
+  - id: WF22
+    kind: boulder
+    pos:
+    - 21.207139
+    - 0.833631
+    size:
+    - 0.464416
+    - 0.132738
+    - 2.2
+    yaw: 0.0
+    protrusion: 0.132738
+    z_min: 0.0
+    z_max: 2.2
+  - id: WF23
+    kind: boulder
+    pos:
+    - 29.271741
+    - 0.792722
+    size:
+    - 0.371428
+    - 0.214556
+    - 2.2
+    yaw: 0.0
+    protrusion: 0.214556
+    z_min: 0.0
+    z_max: 2.2
+  - id: WF24
+    kind: bulge
+    pos:
+    - 48.470281
+    - -0.782197
+    size:
+    - 1.301836
+    - 0.168549
+    - 2.2
+    yaw: 0.572394
+    protrusion: 0.168549
+    z_min: 0.0
+    z_max: 2.2
+  - id: WF25
+    kind: boulder
+    pos:
+    - 65.298186
+    - 2.762929
+    size:
+    - 0.553001
+    - 0.24738
+    - 2.2
+    yaw: -1.570796
+    protrusion: 0.24738
+    z_min: 0.0
+    z_max: 2.2
+  - id: WF26
+    kind: bulge
+    pos:
+    - 67.54653
+    - -0.819889
+    size:
+    - 1.334217
+    - 0.113976
+    - 2.2
+    yaw: 0.0
+    protrusion: 0.113976
+    z_min: 0.0
+    z_max: 2.2
+  - id: WF27
+    kind: boulder
+    pos:
+    - 71.12304
+    - -0.850913
+    size:
+    - 0.374633
+    - 0.176023
+    - 2.2
+    yaw: 0.0
+    protrusion: 0.176023
+    z_min: 0.0
+    z_max: 2.2
+wall_roughness_m: 0.25
+wall_roughness_seed: 10001
+sections:
+  corridor_long:
+    waypoints:
+    - &id007
+      - 5.0
+      - 0.0
+      - 0.0
+    - &id008
+      - 10.0
+      - 0.0
+      - 0.0
+    - &id009
+      - 15.0
+      - 0.0
+      - 0.0
+    - &id010
+      - 20.0
+      - 0.0
+      - 0.0
+    - &id011
+      - 23.0
+      - 0.0
+      - 0.0
+  zigzag:
+    waypoints:
+    - &id012
+      - 33.0
+      - 0.0
+      - 0.0
+    - &id013
+      - 37.859812
+      - -0.5499
+      - -0.499234
+    - &id014
+      - 42.24956
+      - -2.943665
+      - -0.499234
+    - &id015
+      - 46.55332
+      - -2.987796
+      - 0.572394
+    - &id016
+      - 50.751708
+      - -0.320653
+      - -0.797486
+    - &id017
+      - 54.244249
+      - -3.898663
+      - -0.797486
+    - &id018
+      - 57.965368
+      - -3.71397
+      - 0.676138
+    - &id019
+      - 59.74188
+      - -2.288686
+      - 0.676138
+  loop:
+    waypoints:
+    - &id020
+      - 69.521876
+      - -1.662901
+      - 0.0
+    - &id021
+      - 74.521876
+      - -1.662901
+      - 0.0
+    - &id022
+      - 77.535928
+      - 0.323047
+      - 1.570796
+    - &id023
+      - 77.535928
+      - 5.323047
+      - 1.570796
+    - &id024
+      - 75.702553
+      - 8.489672
+      - 3.141593
+    - &id025
+      - 70.702553
+      - 8.489672
+      - 3.141593
+    - &id026
+      - 65.702553
+      - 8.489672
+      - 3.141593
+    - &id027
+      - 64.521876
+      - 4.670349
+      - -1.570796
+    - &id028
+      - 64.521876
+      - -0.329651
+      - -1.570796
+    - &id029
+      - 82.468337
+      - 4.163998
+      - 0.151021
+goals:
+- id: G01
+  section: corridor_long
+  pos: *id007
+  expected_unreachable: false
+- id: G02
+  section: corridor_long
+  pos: *id008
+  expected_unreachable: false
+- id: G03
+  section: corridor_long
+  pos: *id009
+  expected_unreachable: false
+- id: G04
+  section: corridor_long
+  pos: *id010
+  expected_unreachable: false
+- id: G05
+  section: corridor_long
+  pos: *id011
+  expected_unreachable: false
+- id: G06
+  section: zigzag
+  pos: *id012
+  expected_unreachable: false
+- id: G07
+  section: zigzag
+  pos: *id013
+  expected_unreachable: false
+- id: G08
+  section: zigzag
+  pos: *id014
+  expected_unreachable: false
+- id: G09
+  section: zigzag
+  pos: *id015
+  expected_unreachable: false
+- id: G10
+  section: zigzag
+  pos: *id016
+  expected_unreachable: false
+- id: G11
+  section: zigzag
+  pos: *id017
+  expected_unreachable: false
+- id: G12
+  section: zigzag
+  pos: *id018
+  expected_unreachable: false
+- id: G13
+  section: zigzag
+  pos: *id019
+  expected_unreachable: false
+- id: G14
+  section: loop
+  pos: *id020
+  expected_unreachable: false
+- id: G15
+  section: loop
+  pos: *id021
+  expected_unreachable: false
+- id: G16
+  section: loop
+  pos: *id022
+  expected_unreachable: false
+- id: G17
+  section: loop
+  pos: *id023
+  expected_unreachable: false
+- id: G18
+  section: loop
+  pos: *id024
+  expected_unreachable: false
+- id: G19
+  section: loop
+  pos: *id025
+  expected_unreachable: false
+- id: G20
+  section: loop
+  pos: *id026
+  expected_unreachable: false
+- id: G21
+  section: loop
+  pos: *id027
+  expected_unreachable: false
+- id: G22
+  section: loop
+  pos: *id028
+  expected_unreachable: false
+- id: G23
+  section: loop
+  pos: *id029
+  expected_unreachable: false

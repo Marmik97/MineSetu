@@ -1,0 +1,310 @@
+#  Gas Simulation Configuration (Single Source of Truth)
+# All gas field parameters, sensor model constants, alarm screening thresholds,
+# and ROS node settings live here.
+#
+# IMPORTANT:
+# - Sensor model constants are assumed values, to be calibrated on hardware.
+# - Alarm thresholds are assumed values, to be calibrated on hardware, not checked against official
+#   regulation text. Wording everywhere is "screening flags" only (no certification).
+
+scenario: "post_blast"  # "freshly opened shaft"
+
+units:
+  ch4: "ppm"
+  co: "ppm"
+  h2s: "ppm"
+  o2: "%vol"
+  temp: "degC"
+  mq4_raw: "V"
+  mq7_raw: "V"
+  mq136_raw: "V"
+  ao03_raw: "mA"
+  mcp9808_raw: "degC"
+
+field:
+  ambient:
+    ch4_ppm: 2.0
+    co_ppm: 0.5
+    h2s_ppm: 0.0
+    h2_ppm: 0.0
+    o2_pct: 20.9
+    temp_c: 22.0
+
+  # Exponential ventilation decay time constant (s): excess over ambient decays as exp(-t / tau)
+  ventilation_tau_s: 600.0
+
+  # Working face source (high CO, low O2, elevated temperature decaying toward ventilated end)
+  working_face:
+    co_peak_ppm: 350.0
+    co_decay_length_m: 6.0
+    o2_deficit_peak_pct: 4.5
+    o2_decay_length_m: 7.0
+    temp_rise_face_c: 8.0
+    temp_decay_length_m: 12.0
+    h2_peak_ppm: 15.0
+    h2_decay_length_m: 8.0
+
+  # Seeded Gaussian gas pockets placed deterministically on free floor positions
+  pockets:
+    ch4:
+      count: 3
+      peak_ppm_min: 7000.0     # 0.7 %vol at ceiling
+      peak_ppm_max: 18000.0    # 1.8 %vol at ceiling
+      sigma_m_min: 1.5
+      sigma_m_max: 2.8
+      # Buoyancy profile: f(z) = z_min_factor + (1 - z_min_factor) * clip(z / ceiling_height_m, 0, 1)^exponent
+      buoyancy_z_min_factor: 0.12
+      buoyancy_exponent: 2.0
+    h2s:
+      count: 2
+      peak_ppm_min: 14.0
+      peak_ppm_max: 35.0
+      sigma_m_min: 1.2
+      sigma_m_max: 2.4
+
+  # Per-world working face xy (default = far end of course) and free floor sampling bounds
+  worlds:
+    default:
+      working_face_xy: [24.0, 0.0]
+      ventilated_end_xy: [0.0, 0.0]
+      ceiling_height_m: 2.2
+      free_floor_bounds_xy: [3.0, 22.0, -0.7, 0.7]
+    corridor_long:
+      working_face_xy: [40.0, 0.0]
+      ventilated_end_xy: [0.0, 0.0]
+      ceiling_height_m: 2.2
+      free_floor_bounds_xy: [4.0, 38.0, -0.6, 0.6]
+    zigzag:
+      working_face_xy: [29.7, -1.95]
+      ventilated_end_xy: [0.0, 0.0]
+      ceiling_height_m: 2.2
+      free_floor_bounds_xy: [3.0, 28.0, -2.0, 4.5]
+    zigzag_s2:
+      working_face_xy: [29.7, -1.95]
+      ventilated_end_xy: [0.0, 0.0]
+      ceiling_height_m: 2.2
+      free_floor_bounds_xy: [3.0, 28.0, -2.0, 4.5]
+    loop:
+      working_face_xy: [17.74, 4.79]
+      ventilated_end_xy: [0.0, 0.0]
+      ceiling_height_m: 2.2
+      free_floor_bounds_xy: [2.0, 17.0, 0.0, 8.5]
+    loop_s3:
+      working_face_xy: [17.74, 4.79]
+      ventilated_end_xy: [0.0, 0.0]
+      ceiling_height_m: 2.2
+      free_floor_bounds_xy: [2.0, 17.0, 0.0, 8.5]
+    mine_combined:
+      working_face_xy: [83.46, 4.31]
+      ventilated_end_xy: [0.0, 0.0]
+      ceiling_height_m: 2.2
+      free_floor_bounds_xy: [4.0, 80.0, -5.0, 8.0]
+    mine_combined_video:
+      working_face_xy: [65.46, 4.31]
+      ventilated_end_xy: [0.0, 0.0]
+      ceiling_height_m: 2.2
+      free_floor_bounds_xy: [3.0, 63.0, -5.0, 8.0]
+    climb:
+      working_face_xy: [21.0, 0.0]
+      ventilated_end_xy: [0.0, 0.0]
+      ceiling_height_m: 2.2
+      free_floor_bounds_xy: [3.0, 19.0, -0.7, 0.7]
+    ramp_5:
+      working_face_xy: [9.5, 0.0]
+      ventilated_end_xy: [0.0, 0.0]
+      ceiling_height_m: 2.2
+      free_floor_bounds_xy: [2.0, 8.5, -0.7, 0.7]
+    ramp_10:
+      working_face_xy: [9.5, 0.0]
+      ventilated_end_xy: [0.0, 0.0]
+      ceiling_height_m: 2.2
+      free_floor_bounds_xy: [2.0, 8.5, -0.7, 0.7]
+    ramp_15:
+      working_face_xy: [9.5, 0.0]
+      ventilated_end_xy: [0.0, 0.0]
+      ceiling_height_m: 2.2
+      free_floor_bounds_xy: [2.0, 8.5, -0.7, 0.7]
+    ramp_20:
+      working_face_xy: [9.5, 0.0]
+      ventilated_end_xy: [0.0, 0.0]
+      ceiling_height_m: 2.2
+      free_floor_bounds_xy: [2.0, 8.5, -0.7, 0.7]
+    empty:
+      working_face_xy: [15.0, 0.0]
+      ventilated_end_xy: [0.0, 0.0]
+      ceiling_height_m: 2.2
+      free_floor_bounds_xy: [2.0, 14.0, -2.0, 2.0]
+
+sensors:
+  defaults:
+    dropout_prob: 0.02
+    prewarmed: false  # Set true for video demos to bypass warm-up wait
+    supply_v: 5.0
+
+  mq4:
+    model: "Hanwei MQ-4 (CH4)"
+    species: "ch4"
+    raw_unit: "V"
+    verified: false
+    placeholder: true
+    source: "assumed value, to be calibrated on hardware — calibrate Rs/R0 curve, T90, recovery,  cross-sensitivity against MQ-4 datasheet"
+    range_min_ppm: 300.0
+    range_max_ppm: 10000.0
+    t90_s: 10.0
+    recovery_t90_s: 30.0
+    warmup_s: 120.0
+    h2_cross_sensitivity: 0.35  # Note: calibrate /CH4 sensitivity ratio from datasheet
+    noise_v_std: 0.02
+    v_zero: 0.30
+    v_full: 4.50
+    curve_exponent: 0.50
+
+  mq7:
+    model: "Hanwei MQ-7 (CO)"
+    species: "co"
+    raw_unit: "V"
+    verified: false
+    placeholder: true
+    source: "assumed value, to be calibrated on hardware — calibrate constant-5V settling/cross-sensitivity and 60s/90s heater cycle against MQ-7 datasheet"
+    mq7_mode: "constant_5v"   # "constant_5v" (default, continuous screening) | "cycled" (60 s @ 5 V / 90 s @ 1.4 V)
+    range_min_ppm: 20.0
+    range_max_ppm: 2000.0
+    heater_high_s: 60.0
+    heater_high_v: 5.0
+    heater_low_s: 90.0
+    heater_low_v: 1.4
+    latch_window_s: 1.0
+    t90_s: 15.0
+    recovery_t90_s: 30.0
+    # Off-spec constant 5 V mode (assumed values, to be calibrated on hardware, screening only):
+    # slower baseline settling and higher cross-sensitivity to CH4, , and alcohol.
+    constant_5v_t90_s: 25.0
+    constant_5v_recovery_t90_s: 60.0
+    constant_5v_ch4_cross_sensitivity: 0.002    # assumed value, to be calibrated on hardware (ppm CO-equiv per ppm CH4)
+    constant_5v_h2_cross_sensitivity: 0.80      # assumed value, to be calibrated on hardware (ppm CO-equiv per ppm)
+    constant_5v_alcohol_cross_sensitivity: 0.50 # assumed value, to be calibrated on hardware (ppm CO-equiv per ppm alcohol)
+    warmup_s: 120.0
+    noise_v_std: 0.02
+    v_zero: 0.25
+    v_full: 4.50
+    curve_exponent: 0.50
+
+  mq136:
+    model: "Winsen MQ-136 (H2S)"
+    species: "h2s"
+    raw_unit: "V"
+    verified: false
+    placeholder: true
+    source: "assumed value, to be calibrated on hardware — calibrate Rs/R0 curve, high-conc recovery lag, CO cross-sensitivity against MQ-136 datasheet"
+    range_min_ppm: 1.0
+    range_max_ppm: 100.0
+    t90_s: 12.0
+    recovery_t90_s: 35.0
+    high_conc_ppm: 20.0
+    high_conc_recovery_multiplier: 2.5
+    co_cross_sensitivity: 0.02  # Note: calibrate CO/H2S cross-sensitivity from datasheet
+    warmup_s: 120.0
+    noise_v_std: 0.02
+    v_zero: 0.30
+    v_full: 4.50
+    curve_exponent: 0.50
+
+  ao03:
+    model: "Aosong/CityTech AO-03 (O2 electrochemical)"
+    species: "o2"
+    raw_unit: "mA"
+    verified: false
+    placeholder: true
+    source: "assumed value, to be calibrated on hardware — calibrate current output scaling, T90, noise against AO-03 datasheet"
+    range_min_pct: 1.0
+    range_max_pct: 25.0
+    t90_s: 15.0
+    recovery_t90_s: 15.0
+    warmup_s: 30.0
+    ma_zero: 0.0
+    ma_per_pct: 0.0048  # ~0.1003 mA at 20.9 %vol O2 (calibrate vs datasheet)
+    noise_ma_std: 0.0005
+
+  mcp9808:
+    model: "Microchip MCP9808 (Temperature)"
+    species: "temp"
+    raw_unit: "degC"
+    verified: false
+    placeholder: true
+    source: "assumed value, to be calibrated on hardware — calibrate thermal lag and noise distribution against MCP9808 datasheet"
+    range_min_c: -40.0
+    range_max_c: 125.0
+    resolution_c: 0.0625       # 12-bit quantisation
+    noise_c_std: 0.25
+    conversion_period_s: 0.25  # 250 ms conversion time
+    t90_s: 2.0
+    warmup_s: 0.25
+
+alarms:
+  default_profile: "NIOSH_OSHA"
+  terminology: "screening_flags"  # Never mg/m3 or regulatory certification
+
+  profiles:
+    NIOSH_OSHA:
+      verified: false
+      source: "assumed values, to be calibrated on hardware; screening flags only"
+      co_ppm:
+        - {threshold: 35.0, level: 1, label: "CO_SCREEN_35PPM"}
+        - {threshold: 50.0, level: 2, label: "CO_SCREEN_50PPM"}
+        - {threshold: 200.0, level: 3, label: "CO_SCREEN_200PPM"}
+      h2s_ppm:
+        - {threshold: 10.0, level: 1, label: "H2S_SCREEN_10PPM"}
+        - {threshold: 20.0, level: 2, label: "H2S_SCREEN_20PPM"}
+      ch4_pct_vol:
+        # 10 %LEL = 0.5 %vol, 25 %LEL = 1.25 %vol (100 %LEL CH4 = 5.0 %vol)
+        - {threshold: 0.5, level: 1, label: "CH4_SCREEN_10LEL"}
+        - {threshold: 1.25, level: 2, label: "CH4_SCREEN_25LEL"}
+      o2_low_pct_vol:
+        - {threshold: 19.5, level: 2, label: "O2_SCREEN_LOW_19_5PCT"}
+      o2_high_pct_vol:
+        - {threshold: 23.5, level: 2, label: "O2_SCREEN_HIGH_23_5PCT"}
+
+    DGMS_CMR:
+      verified: false
+      source: "assumed values, to be calibrated on hardware; screening flags only"
+      ch4_pct_vol:
+        - {threshold: 0.75, level: 1, label: "CH4_SCREEN_0_75PCT"}
+        - {threshold: 1.0, level: 2, label: "CH4_SCREEN_1_0PCT"}
+        - {threshold: 1.25, level: 3, label: "CH4_SCREEN_1_25PCT"}
+        - {threshold: 2.0, level: 4, label: "CH4_SCREEN_2_0PCT"}
+      co_ppm:
+        - {threshold: 20.0, level: 1, label: "CO_SCREEN_20PPM"}
+        - {threshold: 50.0, level: 2, label: "CO_SCREEN_50PPM"}
+      h2s_ppm:
+        - {threshold: 7.0, level: 1, label: "H2S_SCREEN_7PPM"}
+        - {threshold: 10.0, level: 2, label: "H2S_SCREEN_10PPM"}
+      o2_low_pct_vol:
+        - {threshold: 19.0, level: 2, label: "O2_SCREEN_LOW_19_0PCT"}
+      o2_high_pct_vol: []
+
+node:
+  sim_only: true
+  sample_rate_hz: 4.0
+  map_rate_hz: 1.0
+  grid_resolution_m: 0.25
+  grid_width_m: 110.0
+  grid_height_m: 40.0
+  grid_origin_x_m: -10.0
+  grid_origin_y_m: -20.0
+  gt_pose_topic: "/ground_truth/pose"
+  map_frame: "map"
+  base_frame: "base_link"
+  gas_cluster_frame: "gas_cluster_link"
+  temp_frame: "temp_link"
+  csv_log_path: "logs/gas_sim.csv"
+  topics:
+    mq4_raw: "/gas/mq4_v"
+    mq7_raw: "/gas/mq7_v"
+    mq136_raw: "/gas/mq136_v"
+    ao03_raw: "/gas/ao03_ma"
+    temp: "/gas/temp"
+    flags: "/gas/flags"
+    map_ch4: "/gas/map/ch4"
+    map_co: "/gas/map/co"
+    map_h2s: "/gas/map/h2s"
+    map_o2: "/gas/map/o2"

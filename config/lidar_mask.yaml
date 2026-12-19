@@ -1,0 +1,9 @@
+# LiDAR field-of-view masking configuration for rover_nav/scan_mask_node.
+# Angles are in degrees in lidar_link frame, 0 deg = forward (+x), CCW positive (-180..180).
+# Masked rays are set to NaN (verified in /opt/ros/humble/include/karto_sdk/Karto.h:6169).
+
+fov_mode: "360"
+front180_half_angle_deg: 90.0
+masked_sectors_deg:
+  - [135.0, 225.0]
+masked_value: "nan"

@@ -1,0 +1,231 @@
+# Seeded tunnel world generator configuration.
+# Single source of truth for all world geometry, feature, GT map, and SDF parameters.
+
+defaults:
+  width_m: 1.8
+  height_m: 2.2
+  width_min_m: 1.2
+  width_max_m: 3.0
+  height_min_m: 1.2
+  height_max_m: 3.0
+  start_offset_m: 1.0
+  start_clearance_m: 2.0
+
+map:
+  resolution_m: 0.05
+  margin_m: 1.0
+  occupied_thresh: 0.65
+  free_thresh: 0.196
+  negate: 0
+  lidar_plane_z_m: 0.25
+  pgm_free_val: 254
+  pgm_occupied_val: 0
+  pgm_hazard_val: 0
+  pgm_safe_val: 254
+
+sdf:
+  version: "1.9"
+  wall_thickness_m: 0.15
+  floor_thickness_m: 0.15
+  ceiling_thickness_m: 0.15
+  pit_wall_thickness_m: 0.10
+  min_edge_length_m: 0.05
+  physics_max_step_size: 0.001
+  physics_real_time_factor: 1.0
+  ground_friction_mu: 1.0
+  ground_friction_mu2: 1.0
+  wall_color_rgba: [0.55, 0.55, 0.55, 1.0]
+  floor_color_rgba: [0.45, 0.45, 0.45, 1.0]
+  ceiling_color_rgba: [0.50, 0.50, 0.50, 1.0]
+  rubble_color_rgba: [0.38, 0.38, 0.38, 1.0]
+  block_color_rgba: [0.32, 0.32, 0.32, 1.0]
+  wall_feature_color_rgba: [0.48, 0.46, 0.44, 1.0]
+  ramp_color_rgba: [0.47, 0.46, 0.44, 1.0]
+  marker_color_rgba: [0.75, 0.75, 0.75, 1.0]
+  marker_size_m: [0.25, 0.25, 0.02]
+
+features:
+  max_floor_obstacle_m: 0.06
+  lidar_visible_min_m: 0.23
+  pit_size_m: [0.50, 0.50]
+  pit_depth_m: 0.60
+  rubble_size_m: [0.35, 0.30]
+  rubble_height_min_m: 0.05
+  rubble_height_max_m: 0.12
+  block_size_m: [0.40, 0.40, 0.50]
+  block_t_spawn_s: 30.0
+  wall_roughness:
+    min_free_width_m: 1.0
+    exclusion_radius_m: 1.0
+    min_edge_length_m: 2.0
+    spacing_min_m: 2.5
+    spacing_max_m: 4.5
+    bulge_length_min_m: 0.8
+    bulge_length_max_m: 1.8
+    boulder_length_min_m: 0.35
+    boulder_length_max_m: 0.75
+    min_protrusion_m: 0.05
+  ramps:
+    allowed_angles_deg: [5, 10, 15, 20]
+    default_length_m: 4.0
+    min_landing_m: 1.0
+    start_landing_m: 3.0
+    end_landing_m: 3.0
+    top_landing_m: 1.5
+    min_ceiling_clearance_m: 1.2
+    ceiling_margin_m: 0.10
+  rockfall:
+    min_boulder_height_m: 0.50
+    max_boulder_height_m: 0.75
+    partial_min_passage_m: 0.90
+    boulder_count_min: 2
+    boulder_count_max: 3
+    default_t_spawn_s: 30.0
+  gas_species: ["CH4", "CO"]
+  gas_strength_min: 0.2
+  gas_strength_max: 1.0
+  marker_wall_z_frac: 0.55
+  marker_offset_m: 0.02
+
+generators:
+  corridor_long:
+    length_m: 40.0
+    num_pits: 0
+    num_rubble: 0
+    num_blocks: 0
+    num_markers: 0
+    num_gas_sources: 0
+
+  zigzag:
+    num_segments: 5
+    segment_length_min_m: 6.0
+    segment_length_max_m: 9.0
+    bend_angle_min_deg: 25.0
+    bend_angle_max_deg: 50.0
+    num_pits: 2
+    num_rubble: 2
+    num_blocks: 1
+    num_markers: 4
+    num_gas_sources: 1
+
+  loop:
+    loop_x_min_m: 10.0
+    loop_x_max_m: 14.0
+    loop_y_min_m: 8.0
+    loop_y_max_m: 12.0
+    branch_length_min_m: 5.0
+    branch_length_max_m: 8.0
+    branch_angle_jitter_deg: 15.0
+    num_pits: 2
+    num_rubble: 2
+    num_blocks: 1
+    num_markers: 5
+    num_gas_sources: 2
+
+  climb:
+    lane_length_m: 22.0
+    lane_separation_m: 4.0
+    ridge_heights_m: [0.05, 0.10, 0.15, 0.20]
+    ridge_length_m: 0.35
+    ridge_spacing_m: 4.0
+    first_ridge_x_m: 5.0
+    num_pits: 0
+    num_rubble: 0
+    num_blocks: 0
+    num_markers: 0
+    num_gas_sources: 0
+
+  ramp_5:
+    angle_deg: 5.0
+    length_m: 4.0
+    start_landing_m: 3.0
+    end_landing_m: 3.0
+    num_pits: 0
+    num_rubble: 0
+    num_blocks: 0
+    num_markers: 0
+    num_gas_sources: 0
+
+  ramp_10:
+    angle_deg: 10.0
+    length_m: 4.0
+    start_landing_m: 3.0
+    end_landing_m: 3.0
+    num_pits: 0
+    num_rubble: 0
+    num_blocks: 0
+    num_markers: 0
+    num_gas_sources: 0
+
+  ramp_15:
+    angle_deg: 15.0
+    length_m: 4.0
+    start_landing_m: 3.0
+    end_landing_m: 3.0
+    num_pits: 0
+    num_rubble: 0
+    num_blocks: 0
+    num_markers: 0
+    num_gas_sources: 0
+
+  ramp_20:
+    angle_deg: 20.0
+    length_m: 4.0
+    start_landing_m: 3.0
+    end_landing_m: 3.0
+    num_pits: 0
+    num_rubble: 0
+    num_blocks: 0
+    num_markers: 0
+    num_gas_sources: 0
+
+  mine_combined:
+    corridor_length_m: 24.0
+    connector_length_m: 4.0
+    waypoint_spacing_m: 5.0
+    wall_roughness_m: 0.25
+    ramp_pair: true
+    ramp_angle_deg: 10.0
+    ramp_length_m: 3.5
+    ramp_top_landing_m: 1.5
+    rockfall: "partial"
+    rockfall_t_spawn_s: 30.0
+    num_pits: 3
+    num_rubble: 4
+    num_blocks: 0
+    num_markers: 6
+    num_gas_sources: 2
+
+  mine_combined_video:
+    corridor_length_m: 8.0
+    connector_length_m: 3.0
+    waypoint_spacing_m: 7.5
+    wall_roughness_m: 0.0
+    ramp_pair: false
+    ramp_angle_deg: 10.0
+    ramp_length_m: 3.5
+    ramp_top_landing_m: 1.5
+    rockfall: "partial"
+    rockfall_t_spawn_s: 30.0
+    num_pits: 0
+    num_rubble: 2
+    num_blocks: 0
+    num_markers: 6
+    num_gas_sources: 2
+
+#  pit-aware goal audit (erosion=0.544 m, pit footprint + 0.30 m blocked).
+# 1-based goal indices that become unreachable because pits seal a corridor.
+pit_audit:
+  erosion_radius_m: 0.544
+  pit_block_margin_m: 0.30
+  expected_unreachable:
+    climb_s1: []
+    corridor_long_s1: []
+    loop_s3: [5]
+    mine_combined_s1: [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]
+    mine_combined_video_s1: []
+    ramp_5_s1: []
+    ramp_10_s1: []
+    ramp_15_s1: []
+    ramp_20_s1: []
+    zigzag_s2: [6, 7]

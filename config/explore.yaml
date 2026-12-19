@@ -1,0 +1,46 @@
+# Autonomous frontier exploration and return-home configuration.
+# Single source of truth for rover_nav/frontier_explorer.
+
+frontier_explorer:
+  map_topic: "/map"
+  state_topic: "/exploration/state"
+  markers_topic: "/exploration/markers"
+  path_topic: "/exploration/path"
+  trace_min_step_m: 0.10
+  map_frame: "map"
+  base_frame: "base_link"
+  nav_action: "/navigate_to_pose"
+  compute_path_action: "/compute_path_to_pose"
+
+  # OccupancyGrid thresholds (ROS 0..100, -1 = unknown)
+  free_thresh: 50
+  occupied_thresh: 65
+
+  # Frontier clustering & safe goal selection
+  min_cluster_size: 8
+  min_goal_clearance_m: 0.60
+  goal_search_radius_m: 1.50
+  min_goal_dist_m: 0.60
+
+  # Frontier scoring: score = distance_weight * path_dist_m - size_weight * (cluster_size * res_m)
+  distance_weight: 1.0
+  size_weight: 0.35
+  use_compute_path_scoring: true
+  top_k_path_candidates: 4
+  compute_path_timeout_s: 0.8
+
+  # Execution, progress, timeouts, blacklisting
+  loop_rate_hz: 1.0
+  goal_advance_dist_m: 1.40
+  goal_timeout_s: 75.0
+  progress_timeout_s: 25.0
+  progress_min_dist_m: 0.15
+  blacklist_radius_m: 0.85
+  max_goal_failures: 2
+
+  # Exploration completion & return-home
+  no_frontier_checks: 4
+  time_budget_s: 1200.0
+  return_home_timeout_s: 450.0
+  return_home_retries: 5
+  home_xy_tolerance_m: 0.40

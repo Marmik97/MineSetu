@@ -1,0 +1,18 @@
+{
+  "world_id": "zigzag",
+  "seed": 2,
+  "start": [
+    1.0,
+    0.0,
+    0.0
+  ],
+  "height_m": 2.2,
+  "wall_roughness_m": 0.0,
+  "wall_roughness_seed": null,
+  "rubble_height_max_m": null,
+  "num_wall_features": 0,
+  "ramps": [],
+  "rockfall": [],
+  "sections": {},
+  "goals": []
+}

@@ -1,0 +1,54 @@
+# Cliff detection and independent velocity guard configuration.
+# Single source of truth for cliff_detector and velocity_guard parameters.
+# Sim and hardware reusable (reads only contract topics: /tof/cliff_*, /imu/data, /odometry/filtered, /cmd_vel_in).
+
+cliff_detector:
+  imu_topic: "/imu/data"
+  tof_topics:
+    - "/tof/cliff_left"
+    - "/tof/cliff_right"
+  cliff_points_topic: "/cliff_points"
+  cliff_detected_topic: "/cliff_detected"
+  cliff_distance_topic: "/cliff_distance"
+  base_frame: "base_link"
+  publish_rate_hz: 20.0
+  # Front-most track/bumper x in base_link [m] (CAD front idler 0.2255 + 0.063 = 0.2885 m)
+  front_bumper_x_m: 0.2885
+  # Range excess over pitch-compensated expected floor range to flag a cliff [m]
+  # With z=0.22 m, tilt=40 deg (eff 53.5 deg), flat=0.274 m; margin=0.30 m -> 0.574 m threshold
+  # clears 20 deg ramp crests (<=0.48 m) while catching 0.50x0.50x0.60 m pits (>=0.74 m)
+  range_margin_m: 0.30
+  # Low-pass filter alpha on accelerometer-derived pitch [0..1]
+  pitch_lpf_alpha: 0.25
+  # Clamp IMU pitch magnitude [rad] (~30 deg)
+  max_pitch_rad: 0.5236
+  # Account for VL53L1X cone bottom ray (min range in 27 deg VFOV)
+  use_cone_bottom_ray: true
+  # Default fallback mount geometry if TF is not yet available
+  default_mount_x_m: 0.2981
+  default_mount_z_m: 0.22
+  default_tilt_rad: 0.6981
+  default_vfov_rad: 0.471239
+  # PointCloud2 lethal-cell cluster geometry around each detected cliff floor hit [m]
+  cloud_z_m: 0.05
+  cloud_half_width_y_m: 0.08
+  cloud_depth_x_m: 0.10
+  cloud_step_m: 0.04
+  # Hold cliff detection briefly after last trigger to prevent flicker [s]
+  debounce_clear_s: 0.10
+  # Stale ToF timeout [s]
+  sensor_timeout_s: 0.50
+
+velocity_guard:
+  cmd_vel_in_topic: "/cmd_vel_in"
+  cmd_vel_out_topic: "/cmd_vel"
+  cliff_detected_topic: "/cliff_detected"
+  cliff_distance_topic: "/cliff_distance"
+  odom_topic: "/odometry/filtered"
+  wheel_odom_topic: "/wheel/odom"
+  # Stopping distance: d_stop = v * latency_s + v^2 / (2 * a_brake_mps2) + margin_m
+  latency_s: 0.20
+  a_brake_mps2: 0.50
+  margin_m: 0.20
+  # Minimum forward speed threshold [m/s] treated as positive forward motion
+  forward_eps_mps: 1.0e-4

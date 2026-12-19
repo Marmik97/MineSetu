@@ -1,0 +1,108 @@
+world_id: climb
+seed: 1
+start:
+- 1.0
+- 0.0
+- 0.0
+height: 2.2
+corridors:
+- points:
+  - - -1.0
+    - 0.0
+  - - 22.0
+    - 0.0
+  width: 1.8
+  closed: false
+- points:
+  - - -1.0
+    - 4.0
+  - - 22.0
+    - 4.0
+  width: 1.8
+  closed: false
+- points:
+  - - -1.0
+    - 0.0
+  - - -1.0
+    - 4.0
+  width: 1.8
+  closed: false
+features:
+  pits: []
+  rubble:
+  - pos:
+    - 5.0
+    - 0.0
+    size:
+    - 0.35
+    - 1.8
+    height: 0.05
+    lane: 1
+    kind: full_ridge
+  - pos:
+    - 5.0
+    - 4.45
+    size:
+    - 0.35
+    - 0.9
+    height: 0.05
+    lane: 2
+    kind: half_box
+  - pos:
+    - 9.0
+    - 0.0
+    size:
+    - 0.35
+    - 1.8
+    height: 0.1
+    lane: 1
+    kind: full_ridge
+  - pos:
+    - 9.0
+    - 4.45
+    size:
+    - 0.35
+    - 0.9
+    height: 0.1
+    lane: 2
+    kind: half_box
+  - pos:
+    - 13.0
+    - 0.0
+    size:
+    - 0.35
+    - 1.8
+    height: 0.15
+    lane: 1
+    kind: full_ridge
+  - pos:
+    - 13.0
+    - 4.45
+    size:
+    - 0.35
+    - 0.9
+    height: 0.15
+    lane: 2
+    kind: half_box
+  - pos:
+    - 17.0
+    - 0.0
+    size:
+    - 0.35
+    - 1.8
+    height: 0.2
+    lane: 1
+    kind: full_ridge
+  - pos:
+    - 17.0
+    - 4.45
+    size:
+    - 0.35
+    - 0.9
+    height: 0.2
+    lane: 2
+    kind: half_box
+  blocks: []
+  ramps: []
+  markers: []
+  gas_sources: []
