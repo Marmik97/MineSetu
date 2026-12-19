@@ -1,0 +1,312 @@
+world_id: mine_combined_video
+seed: 1
+start:
+- 1.0
+- 0.0
+- 0.0
+height: 2.2
+corridors:
+- points:
+  - - 0.0
+    - 0.0
+  - - 8.0
+    - 0.0
+  width: 1.8
+  closed: false
+- points:
+  - - 8.0
+    - 0.0
+  - - 11.0
+    - 0.0
+  width: 1.8
+  closed: false
+- points:
+  - - 11.0
+    - 0.0
+  - - 19.851391
+    - 0.0
+  - - 27.617688
+    - -4.235024
+  - - 33.72888
+    - -0.297266
+  - - 38.777415
+    - -5.46935
+  - - 43.521876
+    - -1.662901
+  width: 1.8
+  closed: false
+- points:
+  - - 43.521876
+    - -1.662901
+  - - 46.521876
+    - -1.662901
+  width: 1.8
+  closed: false
+- points:
+  - - 46.521876
+    - -1.662901
+  - - 59.535928
+    - -1.662901
+  - - 59.535928
+    - 8.489672
+  - - 46.521876
+    - 8.489672
+  width: 1.8
+  closed: true
+- points:
+  - - 59.535928
+    - 3.413386
+  - - 65.456955
+    - 4.314445
+  width: 1.8
+  closed: false
+features:
+  pits: []
+  rubble:
+  - pos:
+    - 46.521876
+    - 3.373322
+    size:
+    - 0.35
+    - 0.3
+    height: 0.06
+  - pos:
+    - 58.608811
+    - -1.662901
+    size:
+    - 0.35
+    - 0.3
+    height: 0.06
+  blocks:
+  - id: rockfall_00_b0
+    event_id: rockfall_00
+    variant: partial
+    pos: &id001
+    - 44.571876
+    - -1.187202
+    size: &id002
+    - 0.475361
+    - 0.808603
+    - 0.6037
+    t_spawn: 30.0
+  - id: rockfall_00_b1
+    event_id: rockfall_00
+    variant: partial
+    pos: &id003
+    - 45.021876
+    - -1.097686
+    size: &id004
+    - 0.44823
+    - 0.629571
+    - 0.642172
+    t_spawn: 30.0
+  - id: rockfall_00_b2
+    event_id: rockfall_00
+    variant: partial
+    pos: &id005
+    - 45.471876
+    - -1.145459
+    size: &id006
+    - 0.492002
+    - 0.725116
+    - 0.657223
+    t_spawn: 30.0
+  ramps: []
+  markers:
+  - id: M01
+    surface: wall
+    pos:
+    - 40.917401
+    - -2.624242
+    - 1.21
+    normal:
+    - 0.625785
+    - -0.779996
+    - 0.0
+  - id: M02
+    surface: ceiling
+    pos:
+    - 62.496441
+    - 3.863916
+    - 2.18
+    normal:
+    - 0.0
+    - 0.0
+    - -1.0
+  - id: M03
+    surface: floor
+    pos:
+    - 48.536365
+    - -1.662901
+    - 0.02
+    normal:
+    - 0.0
+    - 0.0
+    - 1.0
+  - id: M04
+    surface: wall
+    pos:
+    - 44.730081
+    - -2.542901
+    - 1.21
+    normal:
+    - 0.0
+    - 1.0
+    - 0.0
+  - id: M05
+    surface: ceiling
+    pos:
+    - 9.5
+    - 0.0
+    - 2.18
+    normal:
+    - 0.0
+    - 0.0
+    - -1.0
+  - id: M06
+    surface: floor
+    pos:
+    - 54.499705
+    - 8.489672
+    - 0.02
+    normal:
+    - 0.0
+    - 0.0
+    - 1.0
+  gas_sources:
+  - pos:
+    - 59.392223
+    - -1.662901
+    - 0.55
+    species: CH4
+    strength: 0.35026
+  - pos:
+    - 49.095945
+    - -1.662901
+    - 0.55
+    species: CO
+    strength: 0.513993
+  rockfall:
+  - event_id: rockfall_00
+    variant: partial
+    t_spawn_s: 30.0
+    center:
+    - 45.021876
+    - -1.662901
+    corridor_width_m: 1.8
+    passage_width_m: 0.971397
+    expected_unreachable: false
+    boulders:
+    - id: rockfall_00_b0
+      pos: *id001
+      size: *id002
+    - id: rockfall_00_b1
+      pos: *id003
+      size: *id004
+    - id: rockfall_00_b2
+      pos: *id005
+      size: *id006
+sections:
+  corridor_long:
+    waypoints:
+    - &id007
+      - 6.5
+      - 0.0
+      - 0.0
+    - &id008
+      - 13.0
+      - 0.0
+      - 0.0
+  zigzag:
+    waypoints:
+    - &id009
+      - 19.501391
+      - 0.0
+      - -0.499234
+    - &id010
+      - 27.617688
+      - -4.235024
+      - 0.572394
+    - &id011
+      - 33.72888
+      - -0.297266
+      - -0.797486
+    - &id012
+      - 38.777415
+      - -5.46935
+      - 0.676138
+    - &id013
+      - 42.810207
+      - -2.233868
+      - 0.0
+  loop:
+    waypoints:
+    - &id014
+      - 48.021876
+      - -1.662901
+      - 0.0
+    - &id015
+      - 53.778902
+      - -1.662901
+      - 0.0
+    - &id016
+      - 59.535928
+      - -1.662901
+      - 1.570796
+    - &id017
+      - 59.535928
+      - 3.413386
+      - 0.151021
+    - &id018
+      - 64.468337
+      - 4.163998
+      - 0.151021
+goals:
+- id: G01
+  section: corridor_long
+  pos: *id007
+  expected_unreachable: false
+- id: G02
+  section: corridor_long
+  pos: *id008
+  expected_unreachable: false
+- id: G03
+  section: zigzag
+  pos: *id009
+  expected_unreachable: false
+- id: G04
+  section: zigzag
+  pos: *id010
+  expected_unreachable: false
+- id: G05
+  section: zigzag
+  pos: *id011
+  expected_unreachable: false
+- id: G06
+  section: zigzag
+  pos: *id012
+  expected_unreachable: false
+- id: G07
+  section: zigzag
+  pos: *id013
+  expected_unreachable: false
+- id: G08
+  section: loop
+  pos: *id014
+  expected_unreachable: false
+- id: G09
+  section: loop
+  pos: *id015
+  expected_unreachable: false
+- id: G10
+  section: loop
+  pos: *id016
+  expected_unreachable: false
+- id: G11
+  section: loop
+  pos: *id017
+  expected_unreachable: false
+- id: G12
+  section: loop
+  pos: *id018
+  expected_unreachable: false

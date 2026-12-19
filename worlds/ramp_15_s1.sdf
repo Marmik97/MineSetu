@@ -1,0 +1,225 @@
+<?xml version="1.0" ?>
+<sdf version="1.9">
+  <world name="ramp_15_s1">
+    <physics name="1ms" type="ignored">
+      <max_step_size>0.001000</max_step_size>
+      <real_time_factor>1.000000</real_time_factor>
+    </physics>
+    <plugin filename="ignition-gazebo-physics-system" name="gz::sim::systems::Physics" />
+    <plugin filename="ignition-gazebo-user-commands-system" name="gz::sim::systems::UserCommands" />
+    <plugin filename="ignition-gazebo-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster" />
+    <plugin filename="ignition-gazebo-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <plugin filename="ignition-gazebo-imu-system" name="gz::sim::systems::Imu" />
+    <scene>
+      <ambient>0.400000 0.400000 0.400000 1.000000</ambient>
+      <background>0.200000 0.200000 0.200000 1.000000</background>
+      <shadows>false</shadows>
+    </scene>
+    <light type="directional" name="sun">
+      <cast_shadows>false</cast_shadows>
+      <pose>0.000000 0.000000 10.000000 0.000000 0.000000 0.000000</pose>
+      <diffuse>0.800000 0.800000 0.800000 1.000000</diffuse>
+      <specular>0.200000 0.200000 0.200000 1.000000</specular>
+      <direction>-0.500000 0.100000 -0.900000</direction>
+    </light>
+    <model name="tunnel_structure">
+      <static>true</static>
+      <link name="structure_link">
+        <collision name="wall_000_col">
+          <pose>10.075000 0.000000 1.185898 0.000000 0.000000 -1.570796</pose>
+          <geometry>
+            <box>
+              <size>1.950000 0.150000 2.371797</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_000_vis">
+          <pose>10.075000 0.000000 1.185898 0.000000 0.000000 -1.570796</pose>
+          <geometry>
+            <box>
+              <size>1.950000 0.150000 2.371797</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.550000 0.550000 0.550000 1.000000</ambient>
+            <diffuse>0.550000 0.550000 0.550000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="wall_001_col">
+          <pose>5.000000 -0.975000 1.185898 0.000000 0.000000 3.141593</pose>
+          <geometry>
+            <box>
+              <size>10.150000 0.150000 2.371797</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_001_vis">
+          <pose>5.000000 -0.975000 1.185898 0.000000 0.000000 3.141593</pose>
+          <geometry>
+            <box>
+              <size>10.150000 0.150000 2.371797</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.550000 0.550000 0.550000 1.000000</ambient>
+            <diffuse>0.550000 0.550000 0.550000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="wall_002_col">
+          <pose>-0.075000 0.000000 1.185898 0.000000 0.000000 1.570796</pose>
+          <geometry>
+            <box>
+              <size>1.950000 0.150000 2.371797</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_002_vis">
+          <pose>-0.075000 0.000000 1.185898 0.000000 0.000000 1.570796</pose>
+          <geometry>
+            <box>
+              <size>1.950000 0.150000 2.371797</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.550000 0.550000 0.550000 1.000000</ambient>
+            <diffuse>0.550000 0.550000 0.550000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="wall_003_col">
+          <pose>5.000000 0.975000 1.185898 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>10.150000 0.150000 2.371797</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_003_vis">
+          <pose>5.000000 0.975000 1.185898 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>10.150000 0.150000 2.371797</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.550000 0.550000 0.550000 1.000000</ambient>
+            <diffuse>0.550000 0.550000 0.550000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="ceiling_000_col">
+          <pose>5.000000 0.000000 2.446797 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>10.300000 2.100000 0.150000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="ceiling_000_vis">
+          <pose>5.000000 0.000000 2.446797 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>10.300000 2.100000 0.150000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.500000 0.500000 0.500000 1.000000</ambient>
+            <diffuse>0.500000 0.500000 0.500000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="floor_000_col">
+          <pose>5.000000 0.000000 -0.075000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>10.300000 2.100000 0.150000</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>1.000000</mu>
+                <mu2>1.000000</mu2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="floor_000_vis">
+          <pose>5.000000 0.000000 -0.075000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>10.300000 2.100000 0.150000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.450000 0.450000 0.450000 1.000000</ambient>
+            <diffuse>0.450000 0.450000 0.450000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="ramp_00_col">
+          <pose>5.019411 0.000000 0.463454 0.000000 -0.261799 0.000000</pose>
+          <geometry>
+            <box>
+              <size>4.141105 1.800000 0.150000</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>1.000000</mu>
+                <mu2>1.000000</mu2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="ramp_00_vis">
+          <pose>5.019411 0.000000 0.463454 0.000000 -0.261799 0.000000</pose>
+          <geometry>
+            <box>
+              <size>4.141105 1.800000 0.150000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.470000 0.460000 0.440000 1.000000</ambient>
+            <diffuse>0.470000 0.460000 0.440000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+        <collision name="ramp_00_landing_col">
+          <pose>8.500000 0.000000 0.460899 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>3.000000 1.800000 1.221797</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>1.000000</mu>
+                <mu2>1.000000</mu2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="ramp_00_landing_vis">
+          <pose>8.500000 0.000000 0.460899 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>3.000000 1.800000 1.221797</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.470000 0.460000 0.440000 1.000000</ambient>
+            <diffuse>0.470000 0.460000 0.440000 1.000000</diffuse>
+            <specular>0.100000 0.100000 0.100000 1.000000</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+  </world>
+</sdf>

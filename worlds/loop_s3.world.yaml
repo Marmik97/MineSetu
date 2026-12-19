@@ -1,0 +1,131 @@
+world_id: loop
+seed: 3
+start:
+- 1.0
+- 0.0
+- 0.0
+height: 2.2
+corridors:
+- points:
+  - - 0.0
+    - 0.0
+  - - 10.342597
+    - 0.0
+  - - 10.342597
+    - 8.947242
+  - - 0.0
+    - 8.947242
+  width: 1.8
+  closed: true
+- points:
+  - - 10.342597
+    - 4.473621
+  - - 17.73957
+    - 4.792035
+  width: 1.8
+  closed: false
+features:
+  pits:
+  - center:
+    - 7.296833
+    - 8.947242
+    size:
+    - 0.5
+    - 0.5
+    depth: 0.6
+  - center:
+    - 0.19005
+    - 8.947242
+    size:
+    - 0.5
+    - 0.5
+    depth: 0.6
+  rubble:
+  - pos:
+    - 8.312088
+    - 8.947242
+    size:
+    - 0.35
+    - 0.3
+    height: 0.06
+  - pos:
+    - 10.342597
+    - 7.931987
+    size:
+    - 0.35
+    - 0.3
+    height: 0.06
+  blocks:
+  - pos:
+    - 5.266324
+    - 8.947242
+    size:
+    - 0.4
+    - 0.4
+    - 0.5
+    t_spawn: 30.0
+  ramps: []
+  markers:
+  - id: M01
+    surface: wall
+    pos:
+    - 14.472591
+    - 5.532218
+    - 1.21
+    normal:
+    - 0.043007
+    - -0.999075
+    - 0.0
+  - id: M02
+    surface: ceiling
+    pos:
+    - 0.0
+    - 2.030509
+    - 2.18
+    normal:
+    - 0.0
+    - 0.0
+    - -1.0
+  - id: M03
+    surface: floor
+    pos:
+    - 1.205305
+    - 8.947242
+    - 0.02
+    normal:
+    - 0.0
+    - 0.0
+    - 1.0
+  - id: M04
+    surface: wall
+    pos:
+    - 14.509576
+    - 3.77218
+    - 1.21
+    normal:
+    - -0.043007
+    - 0.999075
+    - 0.0
+  - id: M05
+    surface: ceiling
+    pos:
+    - 0.0
+    - 8.122037
+    - 2.18
+    normal:
+    - 0.0
+    - 0.0
+    - -1.0
+  gas_sources:
+  - pos:
+    - 9.056608
+    - 8.947242
+    - 0.55
+    species: CH4
+    strength: 0.33519
+  - pos:
+    - 2.571979
+    - 0.0
+    - 0.55
+    species: CO
+    strength: 0.971486

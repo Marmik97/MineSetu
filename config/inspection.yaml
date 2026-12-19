@@ -1,0 +1,13 @@
+# Crack inspection trigger parameters.
+# Depth is not measurable with a single camera; trigger uses estimated width/length in mm.
+
+crack_threshold_width_mm:
+  value: 2.0
+  placeholder: true
+  verified: false
+screening_width_px:
+  value: 640
+  placeholder: true
+min_px_across_threshold:
+  value: 2.0
+  placeholder: true

@@ -1,0 +1,22 @@
+world_id: corridor_long
+seed: 1
+start:
+- 1.0
+- 0.0
+- 0.0
+height: 2.2
+corridors:
+- points:
+  - - 0.0
+    - 0.0
+  - - 40.0
+    - 0.0
+  width: 1.8
+  closed: false
+features:
+  pits: []
+  rubble: []
+  blocks: []
+  ramps: []
+  markers: []
+  gas_sources: []

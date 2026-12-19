@@ -1,0 +1,560 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="rover">
+
+  <xacro:arg name="rover_config" default="$(find rover_description)/../../../../config/rover.yaml"/>
+  <xacro:arg name="sensors_config" default="$(find rover_description)/../../../../config/sensors.yaml"/>
+  <xacro:arg name="cad_config" default="$(find rover_description)/../../../../config/cad_rover.yaml"/>
+  <xacro:arg name="video_cam_config" default="$(find rover_description)/../../../../config/video_cam.yaml"/>
+  <xacro:arg name="support_model" default=""/>
+  <xacro:arg name="cad_visual" default="false"/>
+  <xacro:arg name="video_cam" default="false"/>
+  <xacro:property name="cfg" value="${xacro.load_yaml('$(arg rover_config)')}"/>
+  <xacro:property name="scfg" value="${xacro.load_yaml('$(arg sensors_config)')}"/>
+  <xacro:property name="cad" value="${xacro.load_yaml('$(arg cad_config)')}"/>
+  <xacro:property name="tof_list" value="${scfg['tof_sensors']}"/>
+  <xacro:property name="sup_model" value="${'$(arg support_model)' if '$(arg support_model)' != '' else cfg['rover']['support_model']['value']}"/>
+  <xacro:property name="use_video_cam" value="${'$(arg video_cam)'.lower() in ('true', '1', 'yes')}"/>
+
+  <!-- Chassis dimensions and mass -->
+  <xacro:property name="chassis_l" value="${cfg['chassis']['length_m']['value']}"/>
+  <xacro:property name="chassis_w" value="${cfg['chassis']['width_m']['value']}"/>
+  <xacro:property name="chassis_h" value="${cfg['chassis']['height_m']['value']}"/>
+  <xacro:property name="chassis_clearance" value="${cfg['chassis']['ground_clearance_m']['value']}"/>
+  <xacro:property name="chassis_m" value="${cfg['chassis']['mass_kg']['value']}"/>
+  <xacro:property name="chassis_z" value="${chassis_clearance + chassis_h / 2.0}"/>
+
+  <!-- Drivetrain geometry -->
+  <xacro:property name="wheel_r" value="${cfg['drivetrain']['wheel_radius_m']['value']}"/>
+  <xacro:property name="wheel_w" value="${cfg['drivetrain']['wheel_width_m']['value']}"/>
+  <xacro:property name="wheel_m" value="${cfg['drivetrain']['wheel_mass_kg']['value']}"/>
+  <xacro:property name="track_sep" value="${cfg['drivetrain']['track_separation_m']['value']}"/>
+  <xacro:property name="caster_r" value="${cfg['drivetrain']['caster_radius_m']['value']}"/>
+  <xacro:property name="caster_x" value="${cfg['drivetrain']['caster_x_offset_m']['value']}"/>
+  <xacro:property name="caster_m" value="${cfg['drivetrain']['caster_mass_kg']['value']}"/>
+
+  <!-- Sensor poses and params -->
+  <xacro:property name="poses" value="${cfg['sensors']['poses']}"/>
+  <xacro:property name="tof_front_tilt" value="${cfg['sensors']['tof_front_tilt_down_rad']['value']}"/>
+
+  <!-- Inertia helper macros -->
+  <xacro:macro name="box_inertial" params="mass lx ly lz">
+    <inertial>
+      <mass value="${mass}"/>
+      <inertia
+        ixx="${mass * (ly*ly + lz*lz) / 12.0}"
+        ixy="0.0" ixz="0.0"
+        iyy="${mass * (lx*lx + lz*lz) / 12.0}"
+        iyz="0.0"
+        izz="${mass * (lx*lx + ly*ly) / 12.0}"/>
+    </inertial>
+  </xacro:macro>
+
+  <xacro:macro name="wheel_cylinder_inertial" params="mass radius length">
+    <inertial>
+      <mass value="${mass}"/>
+      <inertia
+        ixx="${mass * (3.0*radius*radius + length*length) / 12.0}"
+        ixy="0.0" ixz="0.0"
+        iyy="${mass * radius * radius / 2.0}"
+        iyz="0.0"
+        izz="${mass * (3.0*radius*radius + length*length) / 12.0}"/>
+    </inertial>
+  </xacro:macro>
+
+  <xacro:macro name="sphere_inertial" params="mass radius">
+    <inertial>
+      <mass value="${mass}"/>
+      <inertia
+        ixx="${2.0 * mass * radius * radius / 5.0}"
+        ixy="0.0" ixz="0.0"
+        iyy="${2.0 * mass * radius * radius / 5.0}"
+        iyz="0.0"
+        izz="${2.0 * mass * radius * radius / 5.0}"/>
+    </inertial>
+  </xacro:macro>
+
+  <!-- Materials -->
+  <material name="chassis_mat">
+    <color rgba="0.25 0.30 0.35 1.0"/>
+  </material>
+  <material name="wheel_mat">
+    <color rgba="0.12 0.12 0.12 1.0"/>
+  </material>
+  <material name="sensor_mat">
+    <color rgba="0.15 0.55 0.80 1.0"/>
+  </material>
+
+  <!-- Root frame: base_link at floor projection (z=0) of track-center midpoint -->
+  <link name="base_link"/>
+
+  <!-- Main chassis + drivetrain selected by rover.support_model -->
+  <xacro:if value="${sup_model == 'wheeled'}">
+    <link name="chassis_link">
+      <xacro:box_inertial mass="${chassis_m}" lx="${chassis_l}" ly="${chassis_w}" lz="${chassis_h}"/>
+      <visual>
+        <geometry>
+          <box size="${chassis_l} ${chassis_w} ${chassis_h}"/>
+        </geometry>
+        <material name="chassis_mat"/>
+      </visual>
+      <collision>
+        <geometry>
+          <box size="${chassis_l} ${chassis_w} ${chassis_h}"/>
+        </geometry>
+      </collision>
+    </link>
+
+    <joint name="chassis_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="chassis_link"/>
+      <origin xyz="0.0 0.0 ${chassis_z}" rpy="0.0 0.0 0.0"/>
+    </joint>
+
+    <!-- Driven wheels (tracks approximated as two DiffDrive wheels) -->
+    <xacro:macro name="drive_wheel" params="side y_sign">
+      <link name="${side}_wheel_link">
+        <xacro:wheel_cylinder_inertial mass="${wheel_m}" radius="${wheel_r}" length="${wheel_w}"/>
+        <visual>
+          <origin xyz="0.0 0.0 0.0" rpy="${pi / 2.0} 0.0 0.0"/>
+          <geometry>
+            <cylinder radius="${wheel_r}" length="${wheel_w}"/>
+          </geometry>
+          <material name="wheel_mat"/>
+        </visual>
+        <collision>
+          <!-- Sphere collision gives point contact at wheel center y=+/-track_sep/2 (cylinder contacts inner rim in DART) -->
+          <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+          <geometry>
+            <sphere radius="${wheel_r}"/>
+          </geometry>
+        </collision>
+      </link>
+
+      <joint name="${side}_wheel_joint" type="continuous">
+        <parent link="base_link"/>
+        <child link="${side}_wheel_link"/>
+        <origin xyz="0.0 ${y_sign * track_sep / 2.0} ${wheel_r}" rpy="0.0 0.0 0.0"/>
+        <axis xyz="0 1 0"/>
+      </joint>
+    </xacro:macro>
+
+    <xacro:drive_wheel side="left" y_sign="1"/>
+    <xacro:drive_wheel side="right" y_sign="-1"/>
+
+    <!-- Passive front & rear support casters (zero friction configured in sim backend) -->
+    <xacro:macro name="support_caster" params="name x_sign">
+      <link name="${name}_caster_link">
+        <xacro:sphere_inertial mass="${caster_m}" radius="${caster_r}"/>
+        <visual>
+          <geometry>
+            <sphere radius="${caster_r}"/>
+          </geometry>
+          <material name="wheel_mat"/>
+        </visual>
+        <collision>
+          <geometry>
+            <sphere radius="${caster_r}"/>
+          </geometry>
+        </collision>
+      </link>
+
+      <joint name="${name}_caster_joint" type="fixed">
+        <parent link="base_link"/>
+        <child link="${name}_caster_link"/>
+        <origin xyz="${x_sign * caster_x} 0.0 ${caster_r}" rpy="0.0 0.0 0.0"/>
+      </joint>
+    </xacro:macro>
+
+    <xacro:support_caster name="front" x_sign="1"/>
+    <xacro:support_caster name="rear" x_sign="-1"/>
+  </xacro:if>
+
+  <xacro:if value="${sup_model == 'tracked_plugin'}">
+    <xacro:property name="tp" value="${cfg['tracked_plugin']}"/>
+    <xacro:property name="tr_l" value="${tp['track_length_m']['value']}"/>
+    <xacro:property name="tr_w" value="${tp['track_width_m']['value']}"/>
+    <xacro:property name="tr_h" value="${tp['track_height_m']['value']}"/>
+    <xacro:property name="tr_r" value="${tr_h / 2.0}"/>
+    <xacro:property name="tr_sep" value="${tp['track_separation_m']['value']}"/>
+    <xacro:property name="tr_m" value="${tp['track_mass_kg']['value']}"/>
+    <xacro:property name="tr_clr" value="${tp['ground_clearance_m']['value']}"/>
+    <xacro:property name="nose_rad" value="${tp['nose_chamfer_deg']['value'] * pi / 180.0}"/>
+    <xacro:property name="hull_w" value="${tr_sep - tr_w - 0.02}"/>
+    <xacro:property name="hull_l" value="0.50"/>
+    <xacro:property name="hull_h" value="${(chassis_clearance + chassis_h) - tr_clr}"/>
+    <xacro:property name="hull_z" value="${tr_clr + hull_h / 2.0}"/>
+    <xacro:property name="flat_l" value="${tr_l * 0.85}"/>
+    <xacro:property name="flat_cx" value="-0.03"/>
+    <xacro:property name="rear_x" value="${flat_cx - flat_l / 2.0}"/>
+    <xacro:property name="front_x" value="${flat_cx + flat_l / 2.0}"/>
+    <xacro:property name="nose_len" value="0.14"/>
+    <xacro:property name="nose_r" value="0.065"/>
+    <xacro:property name="nose_x" value="${front_x + nose_len * cos(nose_rad)}"/>
+    <xacro:property name="nose_z" value="${tr_r + nose_len * sin(nose_rad)}"/>
+    <xacro:property name="ramp_x" value="${front_x + 0.5 * nose_len * cos(nose_rad)}"/>
+    <xacro:property name="ramp_z" value="${tr_r + 0.5 * nose_len * sin(nose_rad)}"/>
+
+    <link name="chassis_link">
+      <xacro:box_inertial mass="${chassis_m}" lx="${hull_l}" ly="${hull_w}" lz="${hull_h}"/>
+      <visual>
+        <geometry><box size="${hull_l} ${hull_w} ${hull_h}"/></geometry>
+        <material name="chassis_mat"/>
+      </visual>
+      <collision>
+        <geometry><box size="${hull_l} ${hull_w} ${hull_h}"/></geometry>
+      </collision>
+    </link>
+    <joint name="chassis_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="chassis_link"/>
+      <origin xyz="-0.03 0.0 ${hull_z}" rpy="0.0 0.0 0.0"/>
+    </joint>
+
+    <xacro:macro name="tracked_belt" params="side y_sign">
+      <link name="${side}_track_link">
+        <xacro:box_inertial mass="${tr_m}" lx="${tr_l}" ly="${tr_w}" lz="${tr_h}"/>
+        <visual>
+          <origin xyz="${flat_cx} 0.0 ${tr_r}" rpy="0.0 0.0 0.0"/>
+          <geometry><box size="${flat_l} ${tr_w} ${tr_h}"/></geometry>
+          <material name="wheel_mat"/>
+        </visual>
+        <collision>
+          <origin xyz="${flat_cx} 0.0 ${tr_r}" rpy="0.0 0.0 0.0"/>
+          <geometry><box size="${flat_l} ${tr_w} ${tr_h}"/></geometry>
+        </collision>
+        <visual>
+          <origin xyz="${rear_x} 0.0 ${tr_r}" rpy="${pi / 2.0} 0.0 0.0"/>
+          <geometry><cylinder radius="${tr_r}" length="${tr_w}"/></geometry>
+          <material name="wheel_mat"/>
+        </visual>
+        <collision>
+          <origin xyz="${rear_x} 0.0 ${tr_r}" rpy="${pi / 2.0} 0.0 0.0"/>
+          <geometry><cylinder radius="${tr_r}" length="${tr_w}"/></geometry>
+        </collision>
+        <visual>
+          <origin xyz="${front_x} 0.0 ${tr_r}" rpy="${pi / 2.0} 0.0 0.0"/>
+          <geometry><cylinder radius="${tr_r}" length="${tr_w}"/></geometry>
+          <material name="wheel_mat"/>
+        </visual>
+        <collision>
+          <origin xyz="${front_x} 0.0 ${tr_r}" rpy="${pi / 2.0} 0.0 0.0"/>
+          <geometry><cylinder radius="${tr_r}" length="${tr_w}"/></geometry>
+        </collision>
+        <visual>
+          <origin xyz="${ramp_x} 0.0 ${ramp_z}" rpy="0.0 ${-nose_rad} 0.0"/>
+          <geometry><box size="${nose_len} ${tr_w} ${2.0 * nose_r}"/></geometry>
+          <material name="wheel_mat"/>
+        </visual>
+        <collision>
+          <origin xyz="${ramp_x} 0.0 ${ramp_z}" rpy="0.0 ${-nose_rad} 0.0"/>
+          <geometry><box size="${nose_len} ${tr_w} ${2.0 * nose_r}"/></geometry>
+        </collision>
+        <visual>
+          <origin xyz="${nose_x} 0.0 ${nose_z}" rpy="${pi / 2.0} 0.0 0.0"/>
+          <geometry><cylinder radius="${nose_r}" length="${tr_w}"/></geometry>
+          <material name="wheel_mat"/>
+        </visual>
+        <collision>
+          <origin xyz="${nose_x} 0.0 ${nose_z}" rpy="${pi / 2.0} 0.0 0.0"/>
+          <geometry><cylinder radius="${nose_r}" length="${tr_w}"/></geometry>
+        </collision>
+      </link>
+      <joint name="${side}_track_joint" type="fixed">
+        <parent link="base_link"/>
+        <child link="${side}_track_link"/>
+        <origin xyz="0.0 ${y_sign * tr_sep / 2.0} 0.0" rpy="0.0 0.0 0.0"/>
+      </joint>
+    </xacro:macro>
+
+    <xacro:tracked_belt side="left" y_sign="1"/>
+    <xacro:tracked_belt side="right" y_sign="-1"/>
+  </xacro:if>
+
+  <xacro:if value="${sup_model == 'tracked_wheels'}">
+    <xacro:property name="tw" value="${cfg['tracked_wheels']}"/>
+    <xacro:property name="tw_r" value="${tw['wheel_radius_m']['value']}"/>
+    <xacro:property name="tw_w" value="${tw['wheel_width_m']['value']}"/>
+    <xacro:property name="tw_m" value="${tw['wheel_mass_kg']['value']}"/>
+    <xacro:property name="tw_sep" value="${tw['track_separation_m']['value']}"/>
+    <xacro:property name="tw_clr" value="${tw['ground_clearance_m']['value']}"/>
+    <xacro:property name="tw_xs" value="${tw['ground_x_offsets_m']}"/>
+    <xacro:property name="tw_nx" value="${tw['nose_wheel_x_m']['value']}"/>
+    <xacro:property name="tw_nz" value="${tw['nose_wheel_z_m']['value']}"/>
+    <xacro:property name="tw_hl" value="${tw['hull_length_m']['value']}"/>
+    <xacro:property name="tw_hcx" value="${tw['hull_center_x_m']['value']}"/>
+    <xacro:property name="tw_hw" value="${tw_sep - tw_w - 0.02}"/>
+    <xacro:property name="tw_hh" value="${(chassis_clearance + chassis_h) - tw_clr}"/>
+    <xacro:property name="tw_hz" value="${tw_clr + tw_hh / 2.0}"/>
+
+    <link name="chassis_link">
+      <xacro:box_inertial mass="${chassis_m}" lx="${tw_hl}" ly="${tw_hw}" lz="${tw_hh}"/>
+      <visual>
+        <geometry><box size="${tw_hl} ${tw_hw} ${tw_hh}"/></geometry>
+        <material name="chassis_mat"/>
+      </visual>
+      <collision>
+        <geometry><box size="${tw_hl} ${tw_hw} ${tw_hh}"/></geometry>
+      </collision>
+    </link>
+    <joint name="chassis_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="chassis_link"/>
+      <origin xyz="${tw_hcx} 0.0 ${tw_hz}" rpy="0.0 0.0 0.0"/>
+    </joint>
+
+    <xacro:macro name="tw_wheel" params="name y_val x_val z_val">
+      <link name="${name}_link">
+        <xacro:wheel_cylinder_inertial mass="${tw_m}" radius="${tw_r}" length="${tw_w}"/>
+        <visual>
+          <origin xyz="0.0 0.0 0.0" rpy="${pi / 2.0} 0.0 0.0"/>
+          <geometry><cylinder radius="${tw_r}" length="${tw_w}"/></geometry>
+          <material name="wheel_mat"/>
+        </visual>
+        <collision>
+          <origin xyz="0.0 0.0 0.0" rpy="${pi / 2.0} 0.0 0.0"/>
+          <geometry><cylinder radius="${tw_r}" length="${tw_w}"/></geometry>
+        </collision>
+      </link>
+      <joint name="${name}_joint" type="continuous">
+        <parent link="base_link"/>
+        <child link="${name}_link"/>
+        <origin xyz="${x_val} ${y_val} ${z_val}" rpy="0.0 0.0 0.0"/>
+        <axis xyz="0 1 0"/>
+      </joint>
+    </xacro:macro>
+
+    <xacro:macro name="tw_side_loop" params="side y_val idx:=0">
+      <xacro:if value="${idx &lt; len(tw_xs)}">
+        <xacro:tw_wheel name="${side}_track_w${idx + 1}" y_val="${y_val}" x_val="${tw_xs[idx]}" z_val="${tw_r}"/>
+        <xacro:tw_side_loop side="${side}" y_val="${y_val}" idx="${idx + 1}"/>
+      </xacro:if>
+    </xacro:macro>
+
+    <xacro:tw_side_loop side="left" y_val="${tw_sep / 2.0}" idx="0"/>
+    <xacro:tw_wheel name="left_track_w7" y_val="${tw_sep / 2.0}" x_val="${tw_nx}" z_val="${tw_nz}"/>
+    <xacro:tw_side_loop side="right" y_val="${-tw_sep / 2.0}" idx="0"/>
+    <xacro:tw_wheel name="right_track_w7" y_val="${-tw_sep / 2.0}" x_val="${tw_nx}" z_val="${tw_nz}"/>
+  </xacro:if>
+
+  <xacro:if value="${sup_model == 'cad_tracked'}">
+    <xacro:property name="cad_in" value="${cad['inertial']}"/>
+    <xacro:property name="cad_tr" value="${cad['tracks']}"/>
+    <xacro:property name="cad_sp" value="${cad_tr['sim_profile']}"/>
+    <xacro:property name="cad_ca" value="${cad['clearance_and_angles']}"/>
+    <xacro:property name="cad_sz" value="${cad['size']}"/>
+    <xacro:property name="cad_com" value="${cad_in['com_base_link_m']}"/>
+    <xacro:property name="cad_I" value="${cad_in['inertia_about_com_kg_m2']}"/>
+    <xacro:property name="cad_ch_m" value="${cad_in['chassis_mass_kg']}"/>
+    <xacro:property name="cad_tot_m" value="${cad_in['total_mass_kg']}"/>
+    <xacro:property name="cad_i_scale" value="${cad_ch_m / cad_tot_m}"/>
+    <xacro:property name="cad_clr" value="${cad_ca['ground_clearance_m']}"/>
+    <xacro:property name="cad_app_rad" value="${cad_ca['approach_angle_deg'] * pi / 180.0}"/>
+    <xacro:property name="cad_dep_rad" value="${cad_ca['departure_angle_deg'] * pi / 180.0}"/>
+    <xacro:property name="cad_hull_w" value="${cad_sz['chassis_inner_width_m']}"/>
+    <xacro:property name="cad_sep" value="${cad_tr['separation_m']}"/>
+    <xacro:property name="cad_wr" value="${cad_sp['wheel_radius_m']}"/>
+    <xacro:property name="cad_ww" value="${cad_sp['wheel_width_m']}"/>
+    <xacro:property name="cad_wm" value="${cad_sp['wheel_mass_kg']}"/>
+    <xacro:property name="cad_wheels" value="${cad_sp['wheels_per_side']}"/>
+    <!-- Primitive visuals only in this release (no CAD meshes included) -->
+
+    <link name="chassis_link">
+      <inertial>
+        <origin xyz="${cad_com[0]} ${cad_com[1]} ${cad_com[2]}" rpy="0.0 0.0 0.0"/>
+        <mass value="${cad_ch_m}"/>
+        <inertia
+          ixx="${cad_I['ixx'] * cad_i_scale}"
+          ixy="${cad_I['ixy'] * cad_i_scale}"
+          ixz="${cad_I['ixz'] * cad_i_scale}"
+          iyy="${cad_I['iyy'] * cad_i_scale}"
+          iyz="${cad_I['iyz'] * cad_i_scale}"
+          izz="${cad_I['izz'] * cad_i_scale}"/>
+      </inertial>
+
+      <!-- Collision: primitives only (chamfered boxes matching 0.0925 m clearance & 33.3/40.8 deg angles) -->
+      <collision name="chassis_lower_col">
+        <origin xyz="0.010 0.0 ${cad_clr + 0.036}" rpy="0.0 0.0 0.0"/>
+        <geometry><box size="0.390 ${cad_hull_w} 0.072"/></geometry>
+      </collision>
+      <collision name="chassis_upper_col">
+        <origin xyz="0.015 0.0 ${cad_clr + 0.102}" rpy="0.0 0.0 0.0"/>
+        <geometry><box size="0.540 ${cad_hull_w} 0.060"/></geometry>
+      </collision>
+      <collision name="chassis_front_chamfer_col">
+        <origin xyz="0.245 0.0 ${cad_clr + 0.0365}" rpy="0.0 ${-cad_app_rad} 0.0"/>
+        <geometry><box size="0.096 ${cad_hull_w} 0.020"/></geometry>
+      </collision>
+      <collision name="chassis_rear_chamfer_col">
+        <origin xyz="-0.220 0.0 ${cad_clr + 0.0395}" rpy="0.0 ${cad_dep_rad} 0.0"/>
+        <geometry><box size="0.092 ${cad_hull_w} 0.020"/></geometry>
+      </collision>
+
+      <!-- Visuals: CAD-proportioned primitive boxes -->
+      <visual name="chassis_lower_vis">
+        <origin xyz="0.010 0.0 ${cad_clr + 0.036}" rpy="0.0 0.0 0.0"/>
+        <geometry><box size="0.390 ${cad_hull_w} 0.072"/></geometry>
+        <material name="chassis_mat"/>
+      </visual>
+      <visual name="chassis_upper_vis">
+        <origin xyz="0.015 0.0 ${cad_clr + 0.102}" rpy="0.0 0.0 0.0"/>
+        <geometry><box size="0.540 ${cad_hull_w} 0.060"/></geometry>
+        <material name="chassis_mat"/>
+      </visual>
+      <visual name="chassis_front_chamfer_vis">
+        <origin xyz="0.245 0.0 ${cad_clr + 0.0365}" rpy="0.0 ${-cad_app_rad} 0.0"/>
+        <geometry><box size="0.096 ${cad_hull_w} 0.020"/></geometry>
+        <material name="chassis_mat"/>
+      </visual>
+      <visual name="chassis_rear_chamfer_vis">
+        <origin xyz="-0.220 0.0 ${cad_clr + 0.0395}" rpy="0.0 ${cad_dep_rad} 0.0"/>
+        <geometry><box size="0.092 ${cad_hull_w} 0.020"/></geometry>
+        <material name="chassis_mat"/>
+      </visual>
+      <visual name="lidar_vis">
+        <origin xyz="${cad['sensors']['lidar_pose']['xyz'][0]} ${cad['sensors']['lidar_pose']['xyz'][1]} ${cad['sensors']['lidar_pose']['xyz'][2] - 0.015}" rpy="0.0 0.0 0.0"/>
+        <geometry><cylinder radius="0.038" length="0.042"/></geometry>
+        <material name="sensor_mat"/>
+      </visual>
+      <visual name="camera_vis">
+        <origin xyz="${cad['sensors']['camera_pose']['xyz'][0]} ${cad['sensors']['camera_pose']['xyz'][1]} ${cad['sensors']['camera_pose']['xyz'][2]}" rpy="0.0 0.0 0.0"/>
+        <geometry><box size="0.026 0.024 0.025"/></geometry>
+        <material name="sensor_mat"/>
+      </visual>
+      <visual name="tof_l_vis">
+        <origin xyz="${cad['sensors']['tof_poses']['tof_fwd_left_link']['xyz'][0]} ${cad['sensors']['tof_poses']['tof_fwd_left_link']['xyz'][1]} ${cad['sensors']['tof_poses']['tof_fwd_left_link']['xyz'][2]}" rpy="0.0 0.0 0.0"/>
+        <geometry><box size="0.012 0.030 0.014"/></geometry>
+        <material name="sensor_mat"/>
+      </visual>
+      <visual name="tof_r_vis">
+        <origin xyz="${cad['sensors']['tof_poses']['tof_fwd_right_link']['xyz'][0]} ${cad['sensors']['tof_poses']['tof_fwd_right_link']['xyz'][1]} ${cad['sensors']['tof_poses']['tof_fwd_right_link']['xyz'][2]}" rpy="0.0 0.0 0.0"/>
+        <geometry><box size="0.012 0.030 0.014"/></geometry>
+        <material name="sensor_mat"/>
+      </visual>
+
+    </link>
+
+    <joint name="chassis_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="chassis_link"/>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+    </joint>
+
+    <xacro:macro name="cad_wheel" params="name y_val x_val z_val">
+      <link name="${name}_link">
+        <xacro:wheel_cylinder_inertial mass="${cad_wm}" radius="${cad_wr}" length="${cad_ww}"/>
+        <visual>
+          <origin xyz="0.0 0.0 0.0" rpy="${pi / 2.0} 0.0 0.0"/>
+          <geometry><cylinder radius="${cad_wr}" length="${cad_ww}"/></geometry>
+          <material name="wheel_mat"/>
+        </visual>
+        <collision>
+          <origin xyz="0.0 0.0 0.0" rpy="${pi / 2.0} 0.0 0.0"/>
+          <geometry><cylinder radius="${cad_wr}" length="${cad_ww}"/></geometry>
+        </collision>
+      </link>
+      <joint name="${name}_joint" type="continuous">
+        <parent link="base_link"/>
+        <child link="${name}_link"/>
+        <origin xyz="${x_val} ${y_val} ${z_val}" rpy="0.0 0.0 0.0"/>
+        <axis xyz="0 1 0"/>
+      </joint>
+    </xacro:macro>
+
+    <xacro:macro name="cad_side_loop" params="side y_val idx:=0">
+      <xacro:if value="${idx &lt; len(cad_wheels)}">
+        <xacro:cad_wheel
+          name="${side}_track_w${idx + 1}"
+          y_val="${y_val}"
+          x_val="${cad_wheels[idx]['x_m']}"
+          z_val="${cad_wheels[idx]['z_m']}"/>
+        <xacro:cad_side_loop side="${side}" y_val="${y_val}" idx="${idx + 1}"/>
+      </xacro:if>
+    </xacro:macro>
+
+    <xacro:cad_side_loop side="left" y_val="${cad_sep / 2.0}" idx="0"/>
+    <xacro:cad_side_loop side="right" y_val="${-cad_sep / 2.0}" idx="0"/>
+
+    <!-- / sensor mount frames (frames only, no collision geometry, z <= 0.21 m below LiDAR scan plane) -->
+    <link name="gas_cluster_link"/>
+    <joint name="gas_cluster_link_joint" type="fixed">
+      <parent link="${cad['sensors']['gas_cluster_pose']['parent']}"/>
+      <child link="gas_cluster_link"/>
+      <origin
+        xyz="${cad['sensors']['gas_cluster_pose']['xyz'][0]} ${cad['sensors']['gas_cluster_pose']['xyz'][1]} ${cad['sensors']['gas_cluster_pose']['xyz'][2]}"
+        rpy="${cad['sensors']['gas_cluster_pose']['rpy'][0]} ${cad['sensors']['gas_cluster_pose']['rpy'][1]} ${cad['sensors']['gas_cluster_pose']['rpy'][2]}"/>
+    </joint>
+    <link name="temp_link"/>
+    <joint name="temp_link_joint" type="fixed">
+      <parent link="${cad['sensors']['temp_pose']['parent']}"/>
+      <child link="temp_link"/>
+      <origin
+        xyz="${cad['sensors']['temp_pose']['xyz'][0]} ${cad['sensors']['temp_pose']['xyz'][1]} ${cad['sensors']['temp_pose']['xyz'][2]}"
+        rpy="${cad['sensors']['temp_pose']['rpy'][0]} ${cad['sensors']['temp_pose']['rpy'][1]} ${cad['sensors']['temp_pose']['rpy'][2]}"/>
+    </joint>
+  </xacro:if>
+
+  <!-- Helper macro for fixed sensor frames from config/rover.yaml (or config/cad_rover.yaml when cad_tracked) -->
+  <xacro:macro name="sensor_frame" params="name pitch_override:='none'">
+    <xacro:property name="use_cad_lidar" value="${sup_model == 'cad_tracked' and name == 'lidar_link'}"/>
+    <xacro:property name="use_cad_cam" value="${sup_model == 'cad_tracked' and name == 'camera_link'}"/>
+    <xacro:property name="use_cad_imu" value="${sup_model == 'cad_tracked' and name == 'imu_link'}"/>
+    <xacro:property name="use_cad_tof" value="${sup_model == 'cad_tracked' and (name in cad['sensors']['tof_poses'])}"/>
+    <xacro:property name="p" value="${cad['sensors']['lidar_pose'] if use_cad_lidar else (cad['sensors']['camera_pose'] if use_cad_cam else (cad['sensors']['imu_pose'] if use_cad_imu else (cad['sensors']['tof_poses'][name] if use_cad_tof else poses[name])))}"/>
+    <xacro:property name="pitch_val" value="${p['rpy'][1] if pitch_override == 'none' else pitch_override}"/>
+    <link name="${name}"/>
+    <joint name="${name}_joint" type="fixed">
+      <parent link="${p['parent']}"/>
+      <child link="${name}"/>
+      <origin xyz="${p['xyz'][0]} ${p['xyz'][1]} ${p['xyz'][2]}" rpy="${p['rpy'][0]} ${pitch_val} ${p['rpy'][2]}"/>
+    </joint>
+  </xacro:macro>
+
+  <!-- Contract sensor frames -->
+  <xacro:sensor_frame name="lidar_link"/>
+  <xacro:sensor_frame name="imu_link"/>
+  <xacro:macro name="tof_frames_loop" params="idx:=0">
+    <xacro:if value="${idx &lt; len(tof_list)}">
+      <xacro:property name="tframe" value="${tof_list[idx]['frame']}"/>
+      <xacro:if value="${tframe == 'tof_front_left_link' or tframe == 'tof_front_right_link'}">
+        <xacro:sensor_frame name="${tframe}" pitch_override="${tof_front_tilt}"/>
+      </xacro:if>
+      <xacro:unless value="${tframe == 'tof_front_left_link' or tframe == 'tof_front_right_link'}">
+        <xacro:sensor_frame name="${tframe}"/>
+      </xacro:unless>
+      <xacro:tof_frames_loop idx="${idx + 1}"/>
+    </xacro:if>
+  </xacro:macro>
+  <xacro:tof_frames_loop idx="0"/>
+  <xacro:sensor_frame name="camera_link"/>
+  <xacro:sensor_frame name="gas_intake_link"/>
+
+  <!-- Camera optical frame: ROS optical convention (+z forward, +x right, +y down) -->
+  <link name="camera_optical_frame"/>
+  <joint name="camera_optical_frame_joint" type="fixed">
+    <parent link="${poses['camera_optical_frame']['parent']}"/>
+    <child link="camera_optical_frame"/>
+    <origin
+      xyz="${poses['camera_optical_frame']['xyz'][0]} ${poses['camera_optical_frame']['xyz'][1]} ${poses['camera_optical_frame']['xyz'][2]}"
+      rpy="${-pi / 2.0} 0.0 ${-pi / 2.0}"/>
+  </joint>
+
+  <!-- Optional chase camera frame for video recording (video_cam:=true only) -->
+  <xacro:if value="${use_video_cam}">
+    <xacro:property name="vcfg" value="${xacro.load_yaml('$(arg video_cam_config)')['video_cam']}"/>
+    <link name="${vcfg['frame']}"/>
+    <joint name="${vcfg['frame']}_joint" type="fixed">
+      <parent link="${vcfg['parent_frame']}"/>
+      <child link="${vcfg['frame']}"/>
+      <origin
+        xyz="${vcfg['pose']['xyz'][0]} ${vcfg['pose']['xyz'][1]} ${vcfg['pose']['xyz'][2]}"
+        rpy="${vcfg['pose']['rpy'][0]} ${vcfg['pose']['rpy'][1]} ${vcfg['pose']['rpy'][2]}"/>
+    </joint>
+    <link name="${vcfg['optical_frame']}"/>
+    <joint name="${vcfg['optical_frame']}_joint" type="fixed">
+      <parent link="${vcfg['frame']}"/>
+      <child link="${vcfg['optical_frame']}"/>
+      <origin xyz="0.0 0.0 0.0" rpy="${-pi / 2.0} 0.0 ${-pi / 2.0}"/>
+    </joint>
+  </xacro:if>
+
+</robot>

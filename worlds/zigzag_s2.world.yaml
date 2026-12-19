@@ -1,0 +1,112 @@
+world_id: zigzag
+seed: 2
+start:
+- 1.0
+- 0.0
+- 0.0
+height: 2.2
+corridors:
+- points:
+  - - 0.0
+    - 0.0
+  - - 6.895473
+    - 0.0
+  - - 11.305467
+    - 4.465083
+  - - 17.575832
+    - -0.796847
+  - - 22.931459
+    - 2.257643
+  - - 29.701609
+    - -1.952181
+  width: 1.8
+  closed: false
+features:
+  pits:
+  - center:
+    - 23.673133
+    - 1.796454
+    size:
+    - 0.5
+    - 0.5
+    depth: 0.6
+  - center:
+    - 27.979187
+    - -0.881142
+    size:
+    - 0.5
+    - 0.5
+    depth: 0.6
+  rubble:
+  - pos:
+    - 18.40454
+    - -0.324208
+    size:
+    - 0.35
+    - 0.3
+    height: 0.06
+  - pos:
+    - 7.038442
+    - 0.144755
+    size:
+    - 0.35
+    - 0.3
+    height: 0.06
+  blocks:
+  - pos:
+    - 16.752939
+    - -0.106296
+    size:
+    - 0.4
+    - 0.4
+    - 0.5
+    t_spawn: 30.0
+  ramps: []
+  markers:
+  - id: M01
+    surface: wall
+    pos:
+    - 14.432845
+    - 0.691867
+    - 1.21
+    normal:
+    - 0.642821
+    - 0.766016
+    - 0.0
+  - id: M02
+    surface: ceiling
+    pos:
+    - 7.918756
+    - 1.036066
+    - 2.18
+    normal:
+    - 0.0
+    - 0.0
+    - -1.0
+  - id: M03
+    surface: floor
+    pos:
+    - 15.610524
+    - 0.852389
+    - 0.02
+    normal:
+    - 0.0
+    - 0.0
+    - 1.0
+  - id: M04
+    surface: wall
+    pos:
+    - 0.02
+    - 0.0
+    - 1.21
+    normal:
+    - 1.0
+    - -0.0
+    - 0.0
+  gas_sources:
+  - pos:
+    - 18.845004
+    - -0.072996
+    - 0.55
+    species: CH4
+    strength: 0.525755

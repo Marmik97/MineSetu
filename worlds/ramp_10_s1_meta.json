@@ -1,0 +1,51 @@
+{
+  "world_id": "ramp_10",
+  "seed": 1,
+  "start": [
+    1.0,
+    0.0,
+    0.0
+  ],
+  "height_m": 2.2,
+  "wall_roughness_m": 0.0,
+  "wall_roughness_seed": null,
+  "rubble_height_max_m": null,
+  "num_wall_features": 0,
+  "ramps": [
+    {
+      "id": "ramp_00",
+      "start": [
+        3.0,
+        0.0
+      ],
+      "end": [
+        7.0,
+        0.0
+      ],
+      "yaw": 0.0,
+      "angle_deg": 10.0,
+      "length": 4.0,
+      "width": 1.8,
+      "landing_start_m": 3.0,
+      "landing_end_m": 3.0,
+      "z_start": 0.0,
+      "z_end": 0.705308,
+      "direction": "up",
+      "top_landing_length_m": 3.0
+    }
+  ],
+  "rockfall": [],
+  "sections": {},
+  "goals": [
+    {
+      "id": "G01",
+      "section": "ramp_10",
+      "pos": [
+        8.5,
+        0.0,
+        0.0
+      ],
+      "expected_unreachable": false
+    }
+  ]
+}
