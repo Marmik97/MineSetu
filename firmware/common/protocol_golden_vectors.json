@@ -1,0 +1,175 @@
+{
+  "protocol_version": 1,
+  "crc_algorithm": "CRC-16/CCITT-FALSE",
+  "crc_check_123456789": 10673,
+  "vectors": [
+    {
+      "name": "heartbeat_board_a",
+      "msg_type": 1,
+      "seq": 1,
+      "payload_len": 10,
+      "crc16": 43515,
+      "payload_hex": "010115cd5b070cc85b07",
+      "frame_hex": "aa550a0101010115cd5b070cc85b07fba9",
+      "fields": {
+        "version": 1,
+        "node_id": 1,
+        "sender_micros": 123456789,
+        "echo_micros": 123455500
+      }
+    },
+    {
+      "name": "cmd_turn_right",
+      "msg_type": 16,
+      "seq": 42,
+      "payload_len": 8,
+      "crc16": 32310,
+      "payload_hex": "006035440060b5c3",
+      "frame_hex": "aa5508102a006035440060b5c3367e",
+      "fields": {
+        "left_ticks_s": 725.5,
+        "right_ticks_s": -362.75
+      }
+    },
+    {
+      "name": "state_armed_moving",
+      "msg_type": 17,
+      "seq": 100,
+      "payload_len": 48,
+      "crc16": 11391,
+      "payload_hex": "b168de3a40380000e0e3ffff000034440000b4c3cdcc4c3c0ad7a3bb6666e63e8fc2f53d0ad723bdc3f51c412900a230",
+      "frame_hex": "aa55301164b168de3a40380000e0e3ffff000034440000b4c3cdcc4c3c0ad7a3bb6666e63e8fc2f53d0ad723bdc3f51c412900a2307f2c",
+      "fields": {
+        "mcu_micros": 987654321,
+        "enc_left": 14400,
+        "enc_right": -7200,
+        "vel_left_ticks_s": 720.0,
+        "vel_right_ticks_s": -360.0,
+        "gyro_x_rad_s": 0.0125,
+        "gyro_y_rad_s": -0.005,
+        "gyro_z_rad_s": 0.45,
+        "accel_x_mps2": 0.12,
+        "accel_y_mps2": -0.04,
+        "accel_z_mps2": 9.81,
+        "flags": 41,
+        "battery_mv": 12450
+      }
+    },
+    {
+      "name": "sensors_nominal",
+      "msg_type": 32,
+      "seq": 17,
+      "payload_len": 36,
+      "crc16": 15938,
+      "payload_hex": "59cd1e21e9026c022a03c8055802f4018c02a8044709120116014d036004000000000000",
+      "frame_hex": "aa5524201159cd1e21e9026c022a03c8055802f4018c02a8044709120116014d036004000000000000423e",
+      "fields": {
+        "mcu_micros": 555666777,
+        "adc_raw": [
+          745,
+          620,
+          810,
+          1480
+        ],
+        "adc_mv": [
+          600,
+          500,
+          652,
+          1192
+        ],
+        "temp_centi_c": 2375,
+        "tof_range_mm": [
+          274,
+          278,
+          845,
+          1120
+        ],
+        "tof_status": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "sensor_flags": 0
+      }
+    },
+    {
+      "name": "config_default_pi",
+      "msg_type": 48,
+      "seq": 3,
+      "payload_len": 24,
+      "crc16": 18127,
+      "payload_hex": "6666e63e9a99993fcdcc4c3f000061458fc2753dfa000100",
+      "frame_hex": "aa551830036666e63e9a99993fcdcc4c3f000061458fc2753dfa000100cf46",
+      "fields": {
+        "kp": 0.45,
+        "ki": 1.2,
+        "kf": 0.8,
+        "max_accel_ticks_s2": 3600.0,
+        "deadband_pwm": 0.06,
+        "watchdog_timeout_ms": 250,
+        "enable_closed_loop": 1,
+        "reserved": 0
+      }
+    },
+    {
+      "name": "arm_clear_latch",
+      "msg_type": 64,
+      "seq": 8,
+      "payload_len": 2,
+      "crc16": 45474,
+      "payload_hex": "0101",
+      "frame_hex": "aa550240080101a2b1",
+      "fields": {
+        "action": 1,
+        "clear_latched": 1
+      }
+    },
+    {
+      "name": "estop_trigger",
+      "msg_type": 64,
+      "seq": 9,
+      "payload_len": 2,
+      "crc16": 42621,
+      "payload_hex": "ff00",
+      "frame_hex": "aa55024009ff007da6",
+      "fields": {
+        "action": 255,
+        "clear_latched": 0
+      }
+    },
+    {
+      "name": "fault_watchdog",
+      "msg_type": 80,
+      "seq": 255,
+      "payload_len": 10,
+      "crc16": 18994,
+      "payload_hex": "01030100fa004139e23a",
+      "frame_hex": "aa550a50ff01030100fa004139e23a324a",
+      "fields": {
+        "node_id": 1,
+        "severity": 3,
+        "fault_code": 1,
+        "detail": 250,
+        "mcu_micros": 987904321
+      }
+    }
+  ],
+  "invalid_frames": [
+    {
+      "name": "corrupted_crc_last_byte",
+      "frame_hex": "aa55081005006035440060b5c39ebe",
+      "expected_error": "crc"
+    },
+    {
+      "name": "oversized_payload_len",
+      "frame_hex": "aa5563100500000000000000000000",
+      "expected_error": "length"
+    },
+    {
+      "name": "wrong_len_for_msg_cmd",
+      "frame_hex": "aa55031005010203de19",
+      "expected_error": "length"
+    }
+  ]
+}
