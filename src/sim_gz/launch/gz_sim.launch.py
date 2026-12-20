@@ -77,6 +77,12 @@ def _launch_setup(context, *args, **kwargs):
     gui_config = LaunchConfiguration("gui_config").perform(context).strip()
     rover_cfg_arg = LaunchConfiguration("rover_config").perform(context).strip()
     sensors_cfg_arg = LaunchConfiguration("sensors_config").perform(context).strip()
+    hw_profile_on = LaunchConfiguration("hw_profile").perform(context).lower() in ("true", "1", "yes")
+    hw_enable_bias_cal = LaunchConfiguration("hw_enable_bias_cal").perform(context).lower() in ("true", "1", "yes")
+    if hw_profile_on:
+        look_on = False
+        look_open_top_on = False
+        cad_visual = "false"
 
     sdf_path, world_yaml_path = _ensure_world(ws_dir, world_id, world_seed)
     with world_yaml_path.open("r", encoding="utf-8") as fh:
@@ -86,6 +92,17 @@ def _launch_setup(context, *args, **kwargs):
 
     rover_cfg_path = Path(rover_cfg_arg) if rover_cfg_arg else (ws_dir / "config" / "rover.yaml")
     sensors_cfg_path = Path(sensors_cfg_arg) if sensors_cfg_arg else (ws_dir / "config" / "sensors.yaml")
+    if hw_profile_on:
+        hp_cfg = yaml.safe_load((ws_dir / "config" / "hw" / "sim_hw_profile.yaml").read_text(encoding="utf-8"))["hw_profile"]
+        sc_raw = yaml.safe_load(sensors_cfg_path.read_text(encoding="utf-8"))
+        sc_raw["rplidar_a1"]["scan_rate_nominal_hz"]["value"] = float(hp_cfg["lidar"]["scan_rate_hz"])
+        sc_raw["rplidar_a1"]["samples_per_scan"]["value"] = int(hp_cfg["lidar"]["samples_per_scan"])
+        sc_raw["rplidar_a1"]["range_min_m"]["value"] = float(hp_cfg["lidar"]["range_min_m"])
+        sc_raw["rplidar_a1"]["range_max_m"]["value"] = float(hp_cfg["lidar"]["range_max_m"])
+        sc_raw["rplidar_a1"]["range_noise_stddev_m"]["value"] = float(hp_cfg["lidar"]["range_noise_stddev_m"])
+        tmp_sc_path = Path(f"/tmp/rover_hw_sensors_{os.getpid()}.yaml")
+        tmp_sc_path.write_text(yaml.safe_dump(sc_raw, sort_keys=False), encoding="utf-8")
+        sensors_cfg_path = tmp_sc_path
     with rover_cfg_path.open("r", encoding="utf-8") as fh:
         rover_cfg = yaml.safe_load(fh)
     spawn_z = float(rover_cfg["sim"]["spawn_z_m"]["value"])
@@ -164,9 +181,13 @@ def _launch_setup(context, *args, **kwargs):
         sensors_cfg = yaml.safe_load(fh)
     with (sim_gz_share / "config" / "bridge.yaml").open("r", encoding="utf-8") as fh:
         bridge_entries = yaml.safe_load(fh) or []
-    if support_model == "tracked_plugin":
+    if hw_profile_on:
         for be in bridge_entries:
             if be.get("ros_topic_name") == "/cmd_vel":
+                be["ros_topic_name"] = "/sim/cmd_vel_hw"
+    if support_model == "tracked_plugin":
+        for be in bridge_entries:
+            if be.get("gz_topic_name") == "/cmd_vel":
                 be["gz_topic_name"] = "/model/rover/cmd_vel"
     for tentry in sensors_cfg.get("tof_sensors", []):
         spec_cfg = sensors_cfg.get(tentry["spec"], {})
@@ -255,6 +276,10 @@ def _launch_setup(context, *args, **kwargs):
         parameters=[
             {"rover_config": str(rover_cfg_path)},
             {"sensors_config": str(sensors_cfg_path)},
+            {"hw_profile": hw_profile_on},
+            {"hw_profile_config": str(ws_dir / "config" / "hw" / "sim_hw_profile.yaml")},
+            {"hw_driver_config": str(ws_dir / "config" / "hw" / "driver_hw.yaml")},
+            {"hw_enable_bias_cal": hw_enable_bias_cal},
             {"use_sim_time": True},
         ],
    )
@@ -305,6 +330,8 @@ def generate_launch_description() -> LaunchDescription:
             DeclareLaunchArgument("gui_config", default_value="", description="Optional Gazebo Fortress GUI config path (passed via --gui-config when gui:=true)."),
             DeclareLaunchArgument("rover_config", default_value="", description="Optional override path for rover.yaml."),
             DeclareLaunchArgument("sensors_config", default_value="", description="Optional override path for sensors.yaml."),
+            DeclareLaunchArgument("hw_profile", default_value="false", description="Enable hardware-profile sensor/drivetrain/latency degradation (default false)."),
+            DeclareLaunchArgument("hw_enable_bias_cal", default_value="true", description="Enable 3s startup gyro bias estimator and zero-vel detector in hw_profile."),
             DeclareLaunchArgument("workspace_dir", default_value="", description="Optional workspace root override."),
             OpaqueFunction(function=_launch_setup),
         ]

@@ -10,6 +10,7 @@ from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
+import yaml
 
 
 def _resolve_workspace_dir(ws_arg: str) -> Path:
@@ -45,7 +46,14 @@ def _launch_setup(context, *args, **kwargs):
     gas_profile = LaunchConfiguration("gas_profile").perform(context)
     gas_prewarmed = LaunchConfiguration("gas_prewarmed").perform(context)
     gas_csv_path = LaunchConfiguration("gas_csv_path").perform(context)
+    hw_profile = LaunchConfiguration("hw_profile").perform(context).strip()
+    hw_profile_on = hw_profile.lower() in ("true", "1", "yes")
     ws_dir = _resolve_workspace_dir(LaunchConfiguration("workspace_dir").perform(context))
+
+    cpu_prefix = None
+    if hw_profile_on:
+        hp = yaml.safe_load((ws_dir / "config" / "hw" / "sim_hw_profile.yaml").read_text(encoding="utf-8"))["hw_profile"]
+        cpu_prefix = f"taskset -c {hp.get('cpu_affinity_cores', '0-3')}"
 
     bringup_share = Path(get_package_share_directory("rover_bringup"))
 
@@ -68,6 +76,9 @@ def _launch_setup(context, *args, **kwargs):
             "gas_profile": gas_profile,
             "gas_prewarmed": gas_prewarmed,
             "gas_csv_path": gas_csv_path,
+            "hw_profile": hw_profile,
+            "hw_enable_bias_cal": LaunchConfiguration("hw_enable_bias_cal").perform(context).strip(),
+            "ekf_config": LaunchConfiguration("ekf_config").perform(context).strip(),
             "workspace_dir": str(ws_dir),
         }.items(),
    )
@@ -77,6 +88,7 @@ def _launch_setup(context, *args, **kwargs):
         executable="scan_mask_node",
         name="scan_mask_node",
         output="screen",
+        prefix=cpu_prefix,
         parameters=[
             {"config_file": str(ws_dir / "config" / "lidar_mask.yaml")},
             {"fov_mode": ParameterValue(fov_mode, value_type=str)},
@@ -84,13 +96,15 @@ def _launch_setup(context, *args, **kwargs):
         ],
    )
 
+    slam_yaml = str(ws_dir / "config" / ("hw/slam_hw.yaml" if hw_profile_on else "slam_toolbox.yaml"))
     slam_toolbox_node = Node(
         package="slam_toolbox",
         executable="async_slam_toolbox_node",
         name="slam_toolbox",
         output="screen",
+        prefix=cpu_prefix,
         parameters=[
-            str(ws_dir / "config" / "slam_toolbox.yaml"),
+            slam_yaml,
             {"use_sim_time": True, "debug_logging": slam_debug},
         ],
    )
@@ -119,6 +133,9 @@ def generate_launch_description() -> LaunchDescription:
             DeclareLaunchArgument("gas_profile", default_value="NIOSH_OSHA", description="Gas screening-flag profile (NIOSH_OSHA|DGMS_CMR)."),
             DeclareLaunchArgument("gas_prewarmed", default_value="true", description="Start gas sensors prewarmed (true|false)."),
             DeclareLaunchArgument("gas_csv_path", default_value="", description="Optional CSV log output path for gas_sim_node."),
+            DeclareLaunchArgument("hw_profile", default_value="false", description="Enable hardware-profile SLAM config and 4-core CPU pinning (default false)."),
+            DeclareLaunchArgument("hw_enable_bias_cal", default_value="true", description="Enable 3s startup gyro bias calibration in hw_profile."),
+            DeclareLaunchArgument("ekf_config", default_value="", description="Optional override path for EKF yaml (default: sim or hw config)."),
             DeclareLaunchArgument("workspace_dir", default_value="", description="Optional workspace root override."),
             OpaqueFunction(function=_launch_setup),
         ]

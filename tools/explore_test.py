@@ -14,6 +14,7 @@ import argparse
 import csv
 import json
 import math
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -129,6 +130,80 @@ def _compute_reachable_coverage(
     return float(covered) / float(denom)
 
 
+def _angle_diff(a: float, b: float) -> float:
+    return math.atan2(math.sin(a - b), math.cos(a - b))
+
+
+class ProcCpuMemProfiler:
+    """Samples per-node CPU% (% of 1 logical core) and VmRSS [MB] from /proc for stack processes."""
+
+    TARGETS = (
+        ("slam_toolbox", "async_slam_toolbox_node"),
+        ("nav2_container", "component_container_isolated"),
+        ("ekf_node", "ekf_node"),
+        ("frontier_explorer", "frontier_explorer"),
+        ("cliff_detector", "cliff_detector"),
+        ("velocity_guard", "velocity_guard"),
+        ("scan_mask_node", "scan_mask_node"),
+        ("odom_diagnostics", "odom_diagnostics"),
+    )
+
+    def __init__(self) -> None:
+        self._clk_tck = float(os.sysconf("SC_CLK_TCK"))
+        self._prev_ticks: dict[int, tuple[float, float]] = {}
+        self._samples: dict[str, list[tuple[float, float]]] = {name: [] for name, _ in self.TARGETS}
+
+    def sample(self) -> None:
+        now = time.monotonic()
+        for label, needle in self.TARGETS:
+            res = subprocess.run(["pgrep", "-f", needle], capture_output=True, text=True)
+            pids = [int(x) for x in res.stdout.split() if x.strip().isdigit()]
+            total_cpu = 0.0
+            total_rss_mb = 0.0
+            got_cpu = False
+            for pid in pids:
+                if pid == os.getpid():
+                    continue
+                try:
+                    stat_txt = Path(f"/proc/{pid}/stat").read_text(encoding="utf-8")
+                    rparen = stat_txt.rfind(")")
+                    fields = stat_txt[rparen + 2 :].split()
+                    ticks = (int(fields[11]) + int(fields[12])) / self._clk_tck
+                    if pid in self._prev_ticks:
+                        prev_t, prev_ticks = self._prev_ticks[pid]
+                        dt = now - prev_t
+                        if dt > 0.1:
+                            total_cpu += max(0.0, (ticks - prev_ticks) / dt * 100.0)
+                            got_cpu = True
+                    self._prev_ticks[pid] = (now, ticks)
+
+                    status_txt = Path(f"/proc/{pid}/status").read_text(encoding="utf-8")
+                    for line in status_txt.splitlines():
+                        if line.startswith("VmRSS:"):
+                            kb = float(line.split()[1])
+                            total_rss_mb += kb / 1024.0
+                            break
+                except Exception:
+                    continue
+            if got_cpu or total_rss_mb > 0.0:
+                self._samples[label].append((total_cpu, total_rss_mb))
+
+    def summary(self) -> dict[str, dict[str, float]]:
+        out: dict[str, dict[str, float]] = {}
+        for label, rows in self._samples.items():
+            if not rows:
+                continue
+            cpus = [r[0] for r in rows[1:]] if len(rows) > 1 else [r[0] for r in rows]
+            mems = [r[1] for r in rows]
+            out[label] = {
+                "mean_cpu_pct": round(float(sum(cpus) / max(len(cpus), 1)), 2),
+                "max_cpu_pct": round(float(max(cpus) if cpus else 0.0), 2),
+                "mean_rss_mb": round(float(sum(mems) / len(mems)), 2),
+                "max_rss_mb": round(float(max(mems)), 2),
+            }
+        return out
+
+
 def _save_gas_map_png(msg: Any, out_path: Path) -> bool:
     try:
         from PIL import Image
@@ -162,6 +237,9 @@ def main() -> int:
     parser.add_argument("--look-open-top", action="store_true", help="Remove ceiling visual in look mode.")
     parser.add_argument("--video-cam", action="store_true", help="Enable optional chase camera sensor on /video_cam/image_raw.")
     parser.add_argument("--cad-visual", action="store_true", help="Use decimated merged CAD STL visual mesh.")
+    parser.add_argument("--hw-profile", action="store_true", help="Run with hardware sensor/speed/latency limits, config/hw/*, and 4-core CPU pin.")
+    parser.add_argument("--ekf-config", default="", help="Optional EKF yaml override (for before/after EKF comparison).")
+    parser.add_argument("--hw-no-bias-cal", action="store_true", help="Disable 3s gyro bias calibration in hw_profile (for before-tuning EKF baseline).")
     parser.add_argument("--gui", action="store_true")
     parser.add_argument("--run-dir", default="")
     args = parser.parse_args()
@@ -190,7 +268,14 @@ def main() -> int:
     gt_dist_m = distance_transform_edt(~gt.occ) * gt.resolution
     h_px, w_px = gt.occ.shape
 
-    ensure_clean()
+    pre_strays = find_stray_procs(ignore_substrings=("pgrep", "simctl.py", "explore_test.py"))
+    if pre_strays:
+        print(f"ABORT: foreign ROS/Gazebo processes already running ({len(pre_strays)}): {pre_strays[0]}", file=sys.stderr)
+        return 3
+
+    use_look = (args.look or args.look_open_top) and not args.hw_profile
+    use_look_open = args.look_open_top and not args.hw_profile
+    use_cad_vis = args.cad_visual and not args.hw_profile
 
     gas_csv = run_dir / "gas_sim.csv"
     launch_cmd = [
@@ -202,13 +287,17 @@ def main() -> int:
         f"cliff_guard:={'true' if args.cliff_guard else 'false'}",
         f"gas:={'true' if args.gas else 'false'}",
         f"gas_csv_path:={gas_csv}",
-        f"look:={'true' if (args.look or args.look_open_top) else 'false'}",
-        f"look_open_top:={'true' if args.look_open_top else 'false'}",
+        f"look:={'true' if use_look else 'false'}",
+        f"look_open_top:={'true' if use_look_open else 'false'}",
         f"video_cam:={'true' if args.video_cam else 'false'}",
-        f"cad_visual:={'true' if args.cad_visual else 'false'}",
+        f"cad_visual:={'true' if use_cad_vis else 'false'}",
+        f"hw_profile:={'true' if args.hw_profile else 'false'}",
+        f"hw_enable_bias_cal:={'false' if args.hw_no_bias_cal else 'true'}",
         "explore:=true",
         f"workspace_dir:={WS_DIR}",
     ]
+    if args.ekf_config:
+        launch_cmd.append(f"ekf_config:={args.ekf_config}")
     sim_log = run_dir / "sim.log"
 
     import rclpy
@@ -234,6 +323,11 @@ def main() -> int:
             self.stats: dict[str, Any] = {}
             self.gt_pose: tuple[float, float, float, float] | None = None  # x, y, z, yaw
             self.ekf_pose: tuple[float, float, float] | None = None
+            self.wheel_pose: tuple[float, float, float] | None = None
+            self.ekf_pos_errs: list[float] = []
+            self.ekf_yaw_errs: list[float] = []
+            self.wheel_pos_errs: list[float] = []
+            self.wheel_yaw_errs: list[float] = []
             self.cmd_v = 0.0
             self.cmd_w = 0.0
             self.gas_maps: dict[str, Any] = {}
@@ -255,6 +349,7 @@ def main() -> int:
             self.create_subscription(String, "/exploration/stats", self._on_stats, 10)
             self.create_subscription(PoseStamped, "/ground_truth/pose", self._on_gt, sensor_qos)
             self.create_subscription(Odometry, "/odometry/filtered", self._on_ekf, 30)
+            self.create_subscription(Odometry, "/wheel/odom", self._on_wheel, 30)
             self.create_subscription(Twist, "/cmd_vel", self._on_cmd, 20)
             self.create_subscription(NavPath, "/plan", self._on_plan, 10)
             self.create_subscription(Image, "/camera/image_raw", self._on_cam, sensor_qos)
@@ -296,6 +391,10 @@ def main() -> int:
             p = msg.pose.pose.position
             self.ekf_pose = (float(p.x), float(p.y), _quat_to_yaw(msg.pose.pose.orientation))
 
+        def _on_wheel(self, msg: Odometry) -> None:
+            p = msg.pose.pose.position
+            self.wheel_pose = (float(p.x), float(p.y), _quat_to_yaw(msg.pose.pose.orientation))
+
         def _on_cmd(self, msg: Twist) -> None:
             self.cmd_v = float(msg.linear.x)
             self.cmd_w = float(msg.angular.z)
@@ -320,6 +419,19 @@ def main() -> int:
             if t <= 0.0 or self.gt_pose is None:
                 return
             gx, gy, gz, gyaw = self.gt_pose
+            # Convert GT pose from world frame to odom frame (anchored at start_xy, start_yaw)
+            dx_w = gx - start_xy[0]
+            dy_w = gy - start_xy[1]
+            c0, s0 = math.cos(-start_yaw), math.sin(-start_yaw)
+            gt_odom_x = dx_w * c0 - dy_w * s0
+            gt_odom_y = dx_w * s0 + dy_w * c0
+            gt_odom_yaw = _angle_diff(gyaw, start_yaw)
+            if self.ekf_pose is not None:
+                self.ekf_pos_errs.append(math.hypot(self.ekf_pose[0] - gt_odom_x, self.ekf_pose[1] - gt_odom_y))
+                self.ekf_yaw_errs.append(abs(_angle_diff(self.ekf_pose[2], gt_odom_yaw)))
+            if self.wheel_pose is not None:
+                self.wheel_pos_errs.append(math.hypot(self.wheel_pose[0] - gt_odom_x, self.wheel_pose[1] - gt_odom_y))
+                self.wheel_yaw_errs.append(abs(_angle_diff(self.wheel_pose[2], gt_odom_yaw)))
             mx, my, myaw = float("nan"), float("nan"), float("nan")
             map_err = float("nan")
             try:
@@ -353,9 +465,11 @@ def main() -> int:
            )
 
     mon = ExploreMonitor()
+    profiler = ProcCpuMemProfiler() if args.hw_profile else None
     t0_sim: float | None = None
     t0_wall = time.monotonic()
     last_trace_wall = 0.0
+    last_prof_wall = 0.0
     gas_map_files: list[str] = []
     map_saved = False
 
@@ -376,6 +490,9 @@ def main() -> int:
                 if now_w - last_trace_wall >= 0.1:
                     mon.sample_trace()
                     last_trace_wall = now_w
+                if profiler is not None and (now_w - last_prof_wall >= 2.0):
+                    profiler.sample()
+                    last_prof_wall = now_w
                 sim_elapsed = mon.now_s() - t0_sim
                 if mon.state in ("done", "failed"):
                     break
@@ -507,6 +624,24 @@ def main() -> int:
         "goals_blacklisted": int(mon.stats.get("blacklisted_count", 0)),
         "failed_goals": mon.stats.get("failed_goals", []),
         "max_map_pose_err_m": round(mon.max_map_err_m, 3),
+        "hw_profile": bool(args.hw_profile),
+        "ekf_vs_gt": {
+            "pos_rmse_m": round(math.sqrt(sum(e * e for e in mon.ekf_pos_errs) / max(len(mon.ekf_pos_errs), 1)), 4),
+            "pos_final_m": round(mon.ekf_pos_errs[-1], 4) if mon.ekf_pos_errs else None,
+            "yaw_rmse_deg": round(
+                math.degrees(math.sqrt(sum(e * e for e in mon.ekf_yaw_errs) / max(len(mon.ekf_yaw_errs), 1))), 3
+            ),
+            "yaw_max_deg": round(math.degrees(max(mon.ekf_yaw_errs)), 3) if mon.ekf_yaw_errs else None,
+        },
+        "wheel_odom_vs_gt": {
+            "pos_rmse_m": round(math.sqrt(sum(e * e for e in mon.wheel_pos_errs) / max(len(mon.wheel_pos_errs), 1)), 4),
+            "pos_final_m": round(mon.wheel_pos_errs[-1], 4) if mon.wheel_pos_errs else None,
+            "yaw_rmse_deg": round(
+                math.degrees(math.sqrt(sum(e * e for e in mon.wheel_yaw_errs) / max(len(mon.wheel_yaw_errs), 1))), 3
+            ),
+            "yaw_max_deg": round(math.degrees(max(mon.wheel_yaw_errs)), 3) if mon.wheel_yaw_errs else None,
+        },
+        "cpu_mem_stats": profiler.summary() if profiler is not None else {},
         "camera_non_black": mon.cam_non_black,
         "camera_mean_luma": round(mon.cam_mean, 2) if mon.cam_mean is not None else None,
         "gas_map_files": gas_map_files,

@@ -141,17 +141,61 @@ def _build_resolved_nav2_params(ws_dir: Path, controller: str, use_sim_time: boo
     return tmp_path
 
 
+def _build_hw_profile_nav2_params(ws_dir: Path, controller: str, use_sim_time: bool) -> str:
+    with (ws_dir / "config" / "hw" / "nav2_hw.yaml").open("r", encoding="utf-8") as fh:
+        nav2 = yaml.safe_load(fh)
+    profiles = nav2.pop("controller_profiles", {})
+    if controller not in profiles:
+        raise ValueError(f"Unsupported controller '{controller}' (expected one of {sorted(profiles.keys())})")
+    nav2["controller_server"]["ros__parameters"]["FollowPath"] = copy.deepcopy(profiles[controller])
+    for key in (
+        "bt_navigator",
+        "bt_navigator_navigate_through_poses_rclcpp_node",
+        "bt_navigator_navigate_to_pose_rclcpp_node",
+        "planner_server",
+        "controller_server",
+        "behavior_server",
+    ):
+        if key in nav2 and "ros__parameters" in nav2[key]:
+            nav2[key]["ros__parameters"]["use_sim_time"] = use_sim_time
+    nav2["local_costmap"]["local_costmap"]["ros__parameters"]["use_sim_time"] = use_sim_time
+    nav2["global_costmap"]["global_costmap"]["ros__parameters"]["use_sim_time"] = use_sim_time
+    fd, tmp_path = tempfile.mkstemp(prefix=f"rover_hw_sim_nav2_{controller}_", suffix=".yaml")
+    with os.fdopen(fd, "w", encoding="utf-8") as out:
+        yaml.safe_dump(nav2, out, sort_keys=False)
+    return tmp_path
+
+
+def _build_hw_profile_cliff_cfg(ws_dir: Path, use_sim_time: bool) -> str:
+    cliff = yaml.safe_load((ws_dir / "config" / "hw" / "cliff_guard_hw.yaml").read_text(encoding="utf-8"))
+    if use_sim_time:
+        cliff["velocity_guard"]["cmd_vel_out_topic"] = "/cmd_vel"
+    fd, tmp_path = tempfile.mkstemp(prefix="rover_hw_sim_cliff_", suffix=".yaml")
+    with os.fdopen(fd, "w", encoding="utf-8") as out:
+        yaml.safe_dump(cliff, out, sort_keys=False)
+    return tmp_path
+
+
 def _launch_setup(context, *args, **kwargs):
     controller = LaunchConfiguration("controller").perform(context).strip().lower()
     use_sim_time = LaunchConfiguration("use_sim_time").perform(context).lower() in ("true", "1", "yes")
     use_composition = LaunchConfiguration("use_composition").perform(context).lower() in ("true", "1", "yes")
     cliff_guard = LaunchConfiguration("cliff_guard").perform(context).lower() in ("true", "1", "yes")
     explore = LaunchConfiguration("explore").perform(context).lower() in ("true", "1", "yes")
+    hw_profile = LaunchConfiguration("hw_profile").perform(context).lower() in ("true", "1", "yes")
     ws_dir = _resolve_workspace_dir(LaunchConfiguration("workspace_dir").perform(context))
 
-    params_file = _build_resolved_nav2_params(ws_dir, controller, use_sim_time)
-    cliff_cfg_file = str(ws_dir / "config" / "cliff_guard.yaml")
-    explore_cfg_file = str(ws_dir / "config" / "explore.yaml")
+    cpu_prefix = None
+    if hw_profile:
+        hp = yaml.safe_load((ws_dir / "config" / "hw" / "sim_hw_profile.yaml").read_text(encoding="utf-8"))["hw_profile"]
+        cpu_prefix = f"taskset -c {hp.get('cpu_affinity_cores', '0-3')}"
+        params_file = _build_hw_profile_nav2_params(ws_dir, controller, use_sim_time)
+        cliff_cfg_file = _build_hw_profile_cliff_cfg(ws_dir, use_sim_time)
+        explore_cfg_file = str(ws_dir / "config" / "hw" / "explore_hw.yaml")
+    else:
+        params_file = _build_resolved_nav2_params(ws_dir, controller, use_sim_time)
+        cliff_cfg_file = str(ws_dir / "config" / "cliff_guard.yaml")
+        explore_cfg_file = str(ws_dir / "config" / "explore.yaml")
     lifecycle_nodes = [
         "controller_server",
         "planner_server",
@@ -169,6 +213,7 @@ def _launch_setup(context, *args, **kwargs):
                     executable="cliff_detector",
                     name="cliff_detector",
                     output="screen",
+                    prefix=cpu_prefix,
                     parameters=[{"config_file": cliff_cfg_file, "use_sim_time": use_sim_time}],
                ),
                 Node(
@@ -176,6 +221,7 @@ def _launch_setup(context, *args, **kwargs):
                     executable="velocity_guard",
                     name="velocity_guard",
                     output="screen",
+                    prefix=cpu_prefix,
                     parameters=[{"config_file": cliff_cfg_file, "use_sim_time": use_sim_time}],
                ),
             ]
@@ -187,6 +233,7 @@ def _launch_setup(context, *args, **kwargs):
                 executable="frontier_explorer",
                 name="frontier_explorer",
                 output="screen",
+                prefix=cpu_prefix,
                 parameters=[{"config_file": explore_cfg_file, "use_sim_time": use_sim_time}],
            )
        )
@@ -198,6 +245,7 @@ def _launch_setup(context, *args, **kwargs):
             package="rclcpp_components",
             executable="component_container_isolated",
             output="screen",
+            prefix=cpu_prefix,
             parameters=[params_file, {"use_sim_time": use_sim_time}],
             composable_node_descriptions=[
                 ComposableNode(
@@ -248,6 +296,7 @@ def _launch_setup(context, *args, **kwargs):
             executable="controller_server",
             name="controller_server",
             output="screen",
+            prefix=cpu_prefix,
             parameters=[params_file],
             remappings=cmd_vel_remap,
        ),
@@ -256,6 +305,7 @@ def _launch_setup(context, *args, **kwargs):
             executable="planner_server",
             name="planner_server",
             output="screen",
+            prefix=cpu_prefix,
             parameters=[params_file],
        ),
         Node(
@@ -263,6 +313,7 @@ def _launch_setup(context, *args, **kwargs):
             executable="behavior_server",
             name="behavior_server",
             output="screen",
+            prefix=cpu_prefix,
             parameters=[params_file],
             remappings=cmd_vel_remap,
        ),
@@ -271,6 +322,7 @@ def _launch_setup(context, *args, **kwargs):
             executable="bt_navigator",
             name="bt_navigator",
             output="screen",
+            prefix=cpu_prefix,
             parameters=[params_file],
        ),
         Node(
@@ -278,6 +330,7 @@ def _launch_setup(context, *args, **kwargs):
             executable="lifecycle_manager",
             name="lifecycle_manager_navigation",
             output="screen",
+            prefix=cpu_prefix,
             parameters=[
                 {
                     "use_sim_time": use_sim_time,
@@ -301,6 +354,7 @@ def generate_launch_description() -> LaunchDescription:
             DeclareLaunchArgument("video_cam", default_value="false", description="Optional chase camera flag (passthrough; handled by sim backend)."),
             DeclareLaunchArgument("look", default_value="false", description="Optional  mine-look flag (passthrough; handled by sim backend)."),
             DeclareLaunchArgument("look_open_top", default_value="false", description="Optional  open-top look flag (passthrough; handled by sim backend)."),
+            DeclareLaunchArgument("hw_profile", default_value="false", description="Use config/hw/* Nav2/explore/cliff configs and 4-core CPU pinning (default false)."),
             DeclareLaunchArgument("workspace_dir", default_value="", description="Optional workspace root override."),
             OpaqueFunction(function=_launch_setup),
         ]

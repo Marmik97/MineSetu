@@ -1,0 +1,82 @@
+# Hardware gas and temperature sensor conversion curves for rover_hw_driver/gas_adapter.
+#
+# CRITICAL NOTES:
+# 1. Every electrical constant and power-law coefficient below is ASSUMED from typical datasheet graphs
+#    and MUST be calibrated on the physical Board B circuit (see docs/CALIBRATION.md).
+# 2. MQ-7 runs at constant 5.0 V (no 60 s 5 V / 90 s 1.4 V heater cycle). Its output responds to CO
+#    plus H2, CH4, and other reducing gases and is strictly for screening flags only.
+# 3. No output from this file represents a certified gas concentration.
+
+gas_sensors:
+  alarm_profile: "NIOSH_OSHA"
+  prewarmed_default: false
+  baseline_calibration_samples: 40
+
+  # Channel 0: Hanwei MQ-4 (Methane / CH4 screening)
+  # Assumed 5 V sensor output scaled to <= 3.0 V on ESP32-S3 ADC via R_top=10 kOhm / R_bot=15 kOhm divider (ratio = 1.6667)
+  mq4:
+    assumed: true
+    species: "ch4"
+    supply_voltage_v: 5.0                    # ASSUMED 5.0 V regulated sensor rail
+    voltage_divider_ratio: 1.6667            # ASSUMED (10k + 15k) / 15k divider from 5 V MQ output to 3.3 V ESP32-S3 ADC
+    load_resistance_kohm: 20.0               # ASSUMED RL = 20.0 kOhm on MQ-4 breakout
+    r0_clean_air_kohm: 11.0                  # ASSUMED R0 in clean air (calibrate with tools/calibrate_gas_baseline.py)
+    clean_air_rs_r0_ratio: 4.4               # ASSUMED Rs/R0 in clean air from MQ-4 datasheet graph
+    power_law_a: 1012.7                      # ASSUMED ppm = a * (Rs/R0)^b (MQ-4 CH4 log-log fit, 300-10000 ppm)
+    power_law_b: -2.786                      # ASSUMED negative slope on log-log Rs/R0 vs ppm curve
+    range_max_ppm: 10000.0
+    warmup_s: 120.0                          # ASSUMED 120 s minimum heater warm-up gate (24 h pre-burn recommended)
+    adc_fault_min_mv: 15.0
+    adc_fault_max_mv: 3250.0
+
+  # Channel 1: Hanwei MQ-7 at constant 5 V (CO / reducing-gas screening ONLY)
+  mq7:
+    assumed: true
+    species: "co"
+    mode: "constant_5v_screening_only"
+    supply_voltage_v: 5.0                    # ASSUMED constant 5.0 V supply (off-spec vs cycled datasheet)
+    voltage_divider_ratio: 1.6667            # ASSUMED (10k + 15k) / 15k divider
+    load_resistance_kohm: 10.0               # ASSUMED RL = 10.0 kOhm on MQ-7 breakout
+    r0_clean_air_kohm: 3.5                   # ASSUMED R0 at constant 5 V in clean air (calibrate on hardware)
+    clean_air_rs_r0_ratio: 27.5              # ASSUMED clean-air Rs/R0 reference ratio
+    power_law_a: 99.04                       # ASSUMED ppm = a * (Rs/R0)^b screening fit
+    power_law_b: -1.518                      # ASSUMED power-law exponent at constant 5 V
+    range_max_ppm: 2000.0
+    warmup_s: 120.0                          # ASSUMED 120 s warm-up gate
+    adc_fault_min_mv: 15.0
+    adc_fault_max_mv: 3250.0
+
+  # Channel 2: Winsen MQ-136 (H2S screening)
+  mq136:
+    assumed: true
+    species: "h2s"
+    supply_voltage_v: 5.0                    # ASSUMED 5.0 V regulated sensor rail
+    voltage_divider_ratio: 1.6667            # ASSUMED (10k + 15k) / 15k divider
+    load_resistance_kohm: 20.0               # ASSUMED RL = 20.0 kOhm on MQ-136 breakout
+    r0_clean_air_kohm: 15.0                  # ASSUMED R0 in clean air (calibrate on hardware)
+    clean_air_rs_r0_ratio: 3.6               # ASSUMED clean-air Rs/R0 ratio from MQ-136 datasheet
+    power_law_a: 36.73                       # ASSUMED ppm = a * (Rs/R0)^b (1-100 ppm H2S)
+    power_law_b: -3.012                      # ASSUMED power-law exponent
+    range_max_ppm: 100.0
+    warmup_s: 120.0                          # ASSUMED 120 s warm-up gate
+    adc_fault_min_mv: 15.0
+    adc_fault_max_mv: 3250.0
+
+  # Channel 3: ASAIR AO-03 (Electrochemical O2 sensor via transimpedance amplifier)
+  ao03:
+    assumed: true
+    species: "o2"
+    voltage_divider_ratio: 1.0               # ASSUMED 3.3 V-safe op-amp stage feeding ESP32-S3 ADC directly (1.0x)
+    amp_offset_v: 0.0                        # ASSUMED zero-O2 amplifier offset voltage [V]
+    tia_gain_v_per_ma: 12.0                  # ASSUMED transimpedance gain [V/mA] (~1.20 V at 0.1003 mA in 20.9% O2)
+    ma_clean_air_20_9pct: 0.1003             # ASSUMED clean-air sensor current at 20.9 %vol O2 [mA]
+    range_max_pct: 25.0
+    warmup_s: 30.0                           # ASSUMED settling delay after power-up [s]
+    adc_fault_min_mv: 10.0
+    adc_fault_max_mv: 3250.0
+
+  # I2C: Microchip MCP9808 ambient temperature sensor (0x18 assumed)
+  mcp9808:
+    assumed: true
+    i2c_addr_hex: "0x18"                     # ASSUMED MCP9808 I2C address (A2=A1=A0=0)
+    offset_c: 0.0                            # ASSUMED enclosure self-heating offset [degC]

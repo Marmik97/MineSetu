@@ -1,0 +1,19 @@
+services:
+  rover_hw:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: minesetu-rover-hw:humble
+    container_name: minesetu_rover_hw
+    network_mode: host
+    restart: "no"
+    environment:
+      ROS_DOMAIN_ID: "8"
+      ROVER_WS: "/opt/minesetu_ws"
+    devices:
+      - "/dev/rover_motion:/dev/rover_motion"
+      - "/dev/rover_sense:/dev/rover_sense"
+      - "/dev/ttyUSB0:/dev/ttyUSB0"
+    group_add:
+      - dialout
+    command: ["/bin/bash", "/opt/minesetu_ws/scripts/pi_run.sh"]

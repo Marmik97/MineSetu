@@ -54,6 +54,14 @@ def _launch_setup(context, *args, **kwargs):
     gas_csv_path_arg = LaunchConfiguration("gas_csv_path").perform(context).strip()
     rover_cfg_arg = LaunchConfiguration("rover_config").perform(context).strip()
     sensors_cfg_arg = LaunchConfiguration("sensors_config").perform(context).strip()
+    ekf_cfg_arg = LaunchConfiguration("ekf_config").perform(context).strip()
+    hw_profile = LaunchConfiguration("hw_profile").perform(context).strip()
+    hw_enable_bias_cal = LaunchConfiguration("hw_enable_bias_cal").perform(context).strip()
+    hw_profile_on = hw_profile.lower() in ("true", "1", "yes")
+    if hw_profile_on:
+        look = "false"
+        look_open_top = "false"
+        cad_visual = "false"
     ws_dir = _resolve_workspace_dir(LaunchConfiguration("workspace_dir").perform(context))
 
     rover_cfg = rover_cfg_arg or str(ws_dir / "config" / "rover.yaml")
@@ -88,6 +96,8 @@ def _launch_setup(context, *args, **kwargs):
             "gui_config": gui_config,
             "rover_config": rover_cfg,
             "sensors_config": sensors_cfg,
+            "hw_profile": hw_profile,
+            "hw_enable_bias_cal": hw_enable_bias_cal,
         }.items(),
    )
 
@@ -132,17 +142,36 @@ def _launch_setup(context, *args, **kwargs):
            )
         ]
 
+    ekf_nodes = []
     if tf_source == "ekf":
+        ekf_yaml = (
+            ekf_cfg_arg
+            if ekf_cfg_arg
+            else str(ws_dir / "config" / ("hw/ekf_hw.yaml" if hw_profile_on else "ekf.yaml"))
+        )
         tf_node = Node(
             package="robot_localization",
             executable="ekf_node",
             name="ekf_filter_node",
             output="screen",
             parameters=[
-                str(ws_dir / "config" / "ekf.yaml"),
+                ekf_yaml,
                 {"use_sim_time": True},
             ],
        )
+        if hw_profile_on:
+            ekf_nodes.append(
+                Node(
+                    package="rover_hw_driver",
+                    executable="odom_diagnostics",
+                    name="odom_diagnostics",
+                    output="screen",
+                    parameters=[
+                        {"config_file": str(ws_dir / "config" / "hw" / "driver_hw.yaml")},
+                        {"use_sim_time": True},
+                    ],
+                )
+            )
     elif tf_source == "gt":
         tf_node = Node(
             package="rover_bringup",
@@ -184,6 +213,7 @@ def _launch_setup(context, *args, **kwargs):
         robot_state_pub,
         *vel_nodes,
         tf_node,
+        *ekf_nodes,
         *gas_nodes,
     ]
 
@@ -210,6 +240,9 @@ def generate_launch_description() -> LaunchDescription:
             DeclareLaunchArgument("gas_csv_path", default_value="", description="Optional CSV log output path for gas_sim_node."),
             DeclareLaunchArgument("rover_config", default_value="", description="Optional override path for rover.yaml."),
             DeclareLaunchArgument("sensors_config", default_value="", description="Optional override path for sensors.yaml."),
+            DeclareLaunchArgument("ekf_config", default_value="", description="Optional override path for ekf yaml."),
+            DeclareLaunchArgument("hw_profile", default_value="false", description="Enable hardware-profile simulation limits and EKF (default false)."),
+            DeclareLaunchArgument("hw_enable_bias_cal", default_value="true", description="Enable 3s startup gyro bias calibration in hw_profile."),
             DeclareLaunchArgument("workspace_dir", default_value="", description="Optional workspace root override."),
             OpaqueFunction(function=_launch_setup),
         ]

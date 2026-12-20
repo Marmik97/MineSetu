@@ -1,0 +1,35 @@
+# Hardware-profile simulation degradation parameters (used ONLY when hw_profile:=true in sim).
+# Models real hardware constraints:
+#   - RPLIDAR A1: 8 Hz, 1080 samples, 0.15-12 m, 0.025 m range noise
+#   - Drivetrain: 0.30 m/s max linear speed, 0.10 s command latency
+#   - Encoders: 1440 counts/rev quantisation + velocity noise + 15% tracked yaw over-read (skid slip)
+#   - BNO085 IMU: startup gyro bias + extra white noise, calibrated by 3 s stationary bias estimator
+#   - Pi 5 CPU budget: SLAM + Nav2 + autonomy nodes pinned to 4 CPU cores via taskset -c 0-3
+
+hw_profile:
+  cpu_affinity_cores: "0-3"
+  cmd_latency_s: 0.10
+  max_linear_vel_mps: 0.30
+  min_linear_vel_mps: -0.15
+  max_angular_vel_radps: 0.55
+
+  encoders:
+    wheel_radius_m: 0.063
+    track_separation_m: 0.4907
+    counts_per_wheel_rev: 1440.0
+    yaw_slip_overread_scale: 1.15        # Simulates 15% tracked skid-steer yaw over-read (within 8-23% band)
+    linear_slip_scale: 0.98
+    vel_noise_stddev_mps: 0.015
+
+  imu:
+    injected_gyro_bias_radps: [0.008, -0.006, 0.018]
+    extra_gyro_noise_stddev_radps: 0.003
+    extra_accel_noise_stddev_mps2: 0.03
+    startup_bias_duration_s: 3.0
+
+  lidar:
+    scan_rate_hz: 8.0
+    samples_per_scan: 1080
+    range_min_m: 0.15
+    range_max_m: 12.0
+    range_noise_stddev_m: 0.025

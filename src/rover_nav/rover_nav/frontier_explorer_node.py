@@ -13,9 +13,11 @@ import math
 from pathlib import Path
 from typing import Any
 
-from action_msgs.msg import GoalStatus
+from action_msgs.msg import GoalStatus, GoalStatusArray
+from action_msgs.srv import CancelGoal
 from geometry_msgs.msg import PoseStamped
 from nav2_msgs.action import ComputePathToPose, NavigateToPose
+from nav2_msgs.srv import ManageLifecycleNodes
 from nav_msgs.msg import OccupancyGrid, Path as NavPath
 import numpy as np
 import rclpy
@@ -35,6 +37,7 @@ from rover_nav.frontier_logic import (
     record_failure,
     select_best_frontier,
 )
+from rover_nav.progress_watchdog import ProgressWatchdog
 
 
 def _quat_from_yaw(yaw: float) -> tuple[float, float, float, float]:
@@ -80,6 +83,21 @@ class FrontierExplorerNode(Node):
         self._home_tol: float = float(cfg["home_xy_tolerance_m"])
         self._trace_min_step_m: float = float(cfg.get("trace_min_step_m", 0.10))
 
+        self._watchdog = ProgressWatchdog(
+            enabled=bool(cfg.get("progress_watchdog_enabled", False)),
+            window_s=float(cfg.get("watchdog_window_s", 60.0)),
+            min_dist_m=float(cfg.get("watchdog_min_dist_m", 0.30)),
+            recovery_grace_s=float(cfg.get("watchdog_recovery_grace_s", 10.0)),
+            lifecycle_grace_s=float(cfg.get("watchdog_lifecycle_grace_s", 10.0)),
+        )
+        self._spin_active: bool = False
+        self._backup_active: bool = False
+        spin_action_name = str(cfg.get("spin_action", "/spin")).rstrip("/")
+        backup_action_name = str(cfg.get("backup_action", "/backup")).rstrip("/")
+        lifecycle_srv_name = str(
+            cfg.get("lifecycle_manage_service", "/lifecycle_manager_navigation/manage_nodes")
+        )
+
         self._tf_buffer = tf2_ros.Buffer()
         self._tf_listener = tf2_ros.TransformListener(self._tf_buffer, self)
 
@@ -101,6 +119,25 @@ class FrontierExplorerNode(Node):
 
         self._nav_client = ActionClient(self, NavigateToPose, str(cfg["nav_action"]))
         self._path_client = ActionClient(self, ComputePathToPose, str(cfg["compute_path_action"]))
+
+        self._spin_cancel_cli = None
+        self._backup_cancel_cli = None
+        self._lifecycle_cli = None
+        if self._watchdog.enabled:
+            status_qos = QoSProfile(
+                depth=5,
+                reliability=ReliabilityPolicy.RELIABLE,
+                durability=DurabilityPolicy.TRANSIENT_LOCAL,
+            )
+            self.create_subscription(
+                GoalStatusArray, f"{spin_action_name}/_action/status", self._on_spin_status, status_qos
+            )
+            self.create_subscription(
+                GoalStatusArray, f"{backup_action_name}/_action/status", self._on_backup_status, status_qos
+            )
+            self._spin_cancel_cli = self.create_client(CancelGoal, f"{spin_action_name}/_action/cancel_goal")
+            self._backup_cancel_cli = self.create_client(CancelGoal, f"{backup_action_name}/_action/cancel_goal")
+            self._lifecycle_cli = self.create_client(ManageLifecycleNodes, lifecycle_srv_name)
 
         # Runtime state
         self._grid: np.ndarray | None = None
@@ -208,6 +245,89 @@ class FrontierExplorerNode(Node):
         ps.pose.orientation.w = qw
         return ps
 
+    @staticmethod
+    def _has_active_goal_status(msg: GoalStatusArray) -> bool:
+        active_codes = (
+            GoalStatus.STATUS_ACCEPTED,
+            GoalStatus.STATUS_EXECUTING,
+            GoalStatus.STATUS_CANCELING,
+        )
+        return any(int(st.status) in active_codes for st in msg.status_list)
+
+    def _on_spin_status(self, msg: GoalStatusArray) -> None:
+        self._spin_active = self._has_active_goal_status(msg)
+
+    def _on_backup_status(self, msg: GoalStatusArray) -> None:
+        self._backup_active = self._has_active_goal_status(msg)
+
+    def _blacklist_immediately(self, gx: float, gy: float) -> int:
+        cnt = 0
+        while cnt < self._max_failures:
+            cnt = record_failure(gx, gy, self._blacklist, self._bl_radius)
+        self._failed_goals.append({"xy": [round(gx, 3), round(gy, 3)], "failures": cnt, "reason": "watchdog"})
+        return cnt
+
+    def _send_cancel_all_recoveries(self) -> None:
+        req = CancelGoal.Request()
+        if self._spin_active and self._spin_cancel_cli is not None and self._spin_cancel_cli.service_is_ready():
+            self._spin_cancel_cli.call_async(req)
+        if self._backup_active and self._backup_cancel_cli is not None and self._backup_cancel_cli.service_is_ready():
+            self._backup_cancel_cli.call_async(req)
+
+    def _reset_navigation_lifecycle(self) -> None:
+        if self._lifecycle_cli is None or not self._lifecycle_cli.service_is_ready():
+            self.get_logger().warn("Lifecycle manager service not ready during watchdog tier-3 reset.")
+            return
+        reset_req = ManageLifecycleNodes.Request()
+        reset_req.command = ManageLifecycleNodes.Request.RESET
+        fut = self._lifecycle_cli.call_async(reset_req)
+
+        def _after_reset(_f: Any) -> None:
+            if self._lifecycle_cli is not None and self._lifecycle_cli.service_is_ready():
+                start_req = ManageLifecycleNodes.Request()
+                start_req.command = ManageLifecycleNodes.Request.STARTUP
+                self._lifecycle_cli.call_async(start_req)
+
+        fut.add_done_callback(_after_reset)
+
+    def _run_progress_watchdog(self, now_s: float, robot_xy: tuple[float, float]) -> bool:
+        if not self._watchdog.enabled:
+            return False
+        goal_is_active = (self._goal_send_future is not None) or (self._goal_result_future is not None)
+        actions = self._watchdog.step(
+            now_s,
+            robot_xy,
+            goal_active=goal_is_active,
+            spin_active=self._spin_active,
+            backup_active=self._backup_active,
+        )
+        for act in actions:
+            if act == "tier1_cancel_and_blacklist":
+                gxy = self._active_goal_xy or self._watchdog.watched_goal_xy
+                self.get_logger().warn(
+                    f"Progress watchdog escalation 1: moved <{self._watchdog.min_dist_m:.2f}m in "
+                    f"{self._watchdog.window_s:.1f}s; canceling goal and blacklisting frontier {gxy}."
+                )
+                self._goals_failed += 1
+                if gxy is not None:
+                    self._blacklist_immediately(gxy[0], gxy[1])
+                self._cancel_active_goal()
+            elif act == "tier2_cancel_recoveries":
+                self.get_logger().warn(
+                    f"Progress watchdog escalation 2: /spin (active={self._spin_active}) or /backup "
+                    f"(active={self._backup_active}) still active {self._watchdog.recovery_grace_s:.1f}s "
+                    "after goal cancel; sending cancel-all."
+                )
+                self._send_cancel_all_recoveries()
+            elif act == "tier3_reset_lifecycle":
+                self.get_logger().warn(
+                    "Progress watchdog escalation 3: navigation still stuck after cancel-all; "
+                    "resetting lifecycle_manager_navigation."
+                )
+                self._cancel_active_goal()
+                self._reset_navigation_lifecycle()
+        return self._watchdog.in_recovery or bool(actions)
+
     def _cancel_active_goal(self) -> None:
         if self._goal_handle is not None:
             try:
@@ -218,6 +338,7 @@ class FrontierExplorerNode(Node):
         self._goal_send_future = None
         self._goal_result_future = None
         self._active_goal_xy = None
+        self._watchdog.on_goal_cleared()
 
     def _send_nav_goal(self, x: float, y: float, yaw: float, now_s: float, robot_xy: tuple[float, float]) -> None:
         goal_msg = NavigateToPose.Goal()
@@ -229,6 +350,7 @@ class FrontierExplorerNode(Node):
         self._active_goal_start_t = now_s
         self._last_progress_t = now_s
         self._last_progress_xy = robot_xy
+        self._watchdog.on_new_goal(now_s, robot_xy, (x, y))
         self._goals_attempted += 1
         self.get_logger().info(
             f"Sending goal #{self._goals_attempted} ({self._state}): ({x:.2f}, {y:.2f})"
@@ -382,7 +504,7 @@ class FrontierExplorerNode(Node):
                 self._cancel_active_goal()
                 return "failed"
 
-            if (now_s - self._last_progress_t) > self._progress_timeout_s:
+            if not self._watchdog.enabled and (now_s - self._last_progress_t) > self._progress_timeout_s:
                 self.get_logger().warn(f"No progress for {self._progress_timeout_s:.1f}s; canceling.")
                 self._cancel_active_goal()
                 return "failed"
@@ -462,6 +584,10 @@ class FrontierExplorerNode(Node):
             self._start_return_home(now_s, (rx, ry))
             return
 
+        if self._run_progress_watchdog(now_s, (rx, ry)):
+            self._publish_markers(self._last_clusters, None)
+            return
+
         # Poll active navigation goal (capture goal_xy before poll so timeouts/rejections still blacklist)
         active_xy = self._active_goal_xy
         status = self._poll_active_goal(now_s, (rx, ry), self._goal_timeout_s)
@@ -486,6 +612,7 @@ class FrontierExplorerNode(Node):
                 self._goal_send_future = None
                 self._goal_result_future = None
                 self._active_goal_xy = None
+                self._watchdog.on_goal_cleared()
             else:
                 self._publish_markers(self._last_clusters, None)
                 return

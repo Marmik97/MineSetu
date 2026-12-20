@@ -1,0 +1,50 @@
+# Hardware autonomous frontier exploration configuration (with 3-tier progress watchdog enabled).
+
+frontier_explorer:
+  map_topic: "/map"
+  state_topic: "/exploration/state"
+  markers_topic: "/exploration/markers"
+  path_topic: "/exploration/path"
+  trace_min_step_m: 0.10
+  map_frame: "map"
+  base_frame: "base_link"
+  nav_action: "/navigate_to_pose"
+  compute_path_action: "/compute_path_to_pose"
+
+  free_thresh: 50
+  occupied_thresh: 65
+
+  min_cluster_size: 8
+  min_goal_clearance_m: 0.62
+  goal_search_radius_m: 1.50
+  min_goal_dist_m: 0.60
+
+  distance_weight: 1.0
+  size_weight: 0.35
+  use_compute_path_scoring: true
+  top_k_path_candidates: 4
+  compute_path_timeout_s: 0.8
+
+  loop_rate_hz: 1.0
+  goal_advance_dist_m: 1.35
+  goal_timeout_s: 90.0
+  progress_timeout_s: 30.0
+  progress_min_dist_m: 0.15
+  blacklist_radius_m: 0.90
+  max_goal_failures: 2
+
+  # 3-tier progress watchdog (enabled on hardware and hw_profile)
+  progress_watchdog_enabled: true
+  watchdog_window_s: 60.0
+  watchdog_min_dist_m: 0.30
+  watchdog_recovery_grace_s: 10.0
+  watchdog_lifecycle_grace_s: 10.0
+  spin_action: "/spin"
+  backup_action: "/backup"
+  lifecycle_manage_service: "/lifecycle_manager_navigation/manage_nodes"
+
+  no_frontier_checks: 4
+  time_budget_s: 1100.0
+  return_home_timeout_s: 450.0
+  return_home_retries: 5
+  home_xy_tolerance_m: 0.35

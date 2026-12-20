@@ -46,6 +46,7 @@ def _launch_setup(context, *args, **kwargs):
     gas_profile = LaunchConfiguration("gas_profile").perform(context)
     gas_prewarmed = LaunchConfiguration("gas_prewarmed").perform(context)
     gas_csv_path = LaunchConfiguration("gas_csv_path").perform(context)
+    hw_profile = LaunchConfiguration("hw_profile").perform(context).strip()
     ws_dir = _resolve_workspace_dir(LaunchConfiguration("workspace_dir").perform(context))
 
     bringup_share = Path(get_package_share_directory("rover_bringup"))
@@ -72,6 +73,9 @@ def _launch_setup(context, *args, **kwargs):
             "gas_profile": gas_profile,
             "gas_prewarmed": gas_prewarmed,
             "gas_csv_path": gas_csv_path,
+            "hw_profile": hw_profile,
+            "hw_enable_bias_cal": LaunchConfiguration("hw_enable_bias_cal").perform(context).strip(),
+            "ekf_config": LaunchConfiguration("ekf_config").perform(context).strip(),
             "workspace_dir": str(ws_dir),
         }.items(),
    )
@@ -87,6 +91,7 @@ def _launch_setup(context, *args, **kwargs):
             "video_cam": video_cam,
             "look": look,
             "look_open_top": look_open_top,
+            "hw_profile": hw_profile,
             "workspace_dir": str(ws_dir),
         }.items(),
    )
@@ -117,6 +122,9 @@ def generate_launch_description() -> LaunchDescription:
             DeclareLaunchArgument("gas_profile", default_value="NIOSH_OSHA", description="Gas screening-flag profile (NIOSH_OSHA|DGMS_CMR)."),
             DeclareLaunchArgument("gas_prewarmed", default_value="true", description="Start gas sensors prewarmed (true|false)."),
             DeclareLaunchArgument("gas_csv_path", default_value="", description="Optional CSV log output path for gas_sim_node."),
+            DeclareLaunchArgument("hw_profile", default_value="false", description="Enable hardware-profile configs, sensor degradation, and 4-core CPU pinning (default false)."),
+            DeclareLaunchArgument("hw_enable_bias_cal", default_value="true", description="Enable 3s startup gyro bias calibration in hw_profile."),
+            DeclareLaunchArgument("ekf_config", default_value="", description="Optional override path for EKF yaml (default: sim or hw config)."),
             DeclareLaunchArgument("workspace_dir", default_value="", description="Optional workspace root override."),
             OpaqueFunction(function=_launch_setup),
         ]

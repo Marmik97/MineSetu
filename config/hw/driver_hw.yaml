@@ -1,0 +1,101 @@
+# Hardware base_driver, IMU calibration, stationary detector, and odometry diagnostics configuration.
+# Every parameter marked ASSUMED must be measured on the physical rover before field use (see docs/CALIBRATION.md).
+
+base_driver:
+  motion_port: "/dev/rover_motion"   # ASSUMED udev symlink for Board A (ESP32-S3 motion)
+  sense_port: "/dev/rover_sense"     # ASSUMED udev symlink for Board B (ESP32-S3 sensing)
+  baudrate: 921600                   # ASSUMED UART baudrate (8N1)
+  cmd_vel_topic: "/cmd_vel_nav"
+  cmd_timeout_s: 0.50
+  cmd_send_rate_hz: 50.0
+  heartbeat_rate_hz: 10.0
+  heartbeat_timeout_s: 0.50
+  reconnect_interval_s: 1.0
+
+  # RPLIDAR A1 mounting yaw offset between URDF lidar_link and sllidar_ros2 frame 'laser' [rad]
+  laser_yaw_offset_rad: 0.0          # ASSUMED 0.0 rad — calibrate against straight corridor wall (docs/CALIBRATION.md)
+  lidar_port: "/dev/ttyUSB0"         # ASSUMED RPLIDAR USB-UART bridge device
+  lidar_baudrate: 115200             # ASSUMED RPLIDAR A1 baudrate
+
+  kinematics:
+    wheel_radius_m: 0.063                    # ASSUMED drive sprocket + belt outer pitch radius [m] (from CAD 0.0635 m)
+    effective_track_separation_m: 0.564      # ASSUMED effective skid-steer track separation [m] (geometric 0.4907 m * 1.15 slip factor)
+    counts_per_wheel_rev: 1440.0             # ASSUMED quadrature counts (4x) per sprocket output shaft revolution
+    left_encoder_sign: 1                     # ASSUMED +1 when left track drives forward (verify with tools/bench_check.py)
+    right_encoder_sign: 1                    # ASSUMED +1 when right track drives forward (verify with tools/bench_check.py)
+    max_linear_vel_mps: 0.30
+    min_linear_vel_mps: -0.15
+    max_angular_vel_radps: 0.55              # ASSUMED conservative yaw-rate limit for worm-gear tracked drive [rad/s]
+    max_linear_accel_mps2: 0.45              # ASSUMED linear acceleration ramp [m/s^2]
+    max_linear_decel_mps2: 0.90              # ASSUMED linear deceleration ramp [m/s^2]
+    max_angular_accel_radps2: 1.00           # ASSUMED angular acceleration ramp [rad/s^2]
+    max_angular_decel_radps2: 1.80           # ASSUMED angular deceleration ramp [rad/s^2]
+
+  mcu_pi_controller:
+    kp: 0.45                                 # ASSUMED Board A wheel velocity proportional gain (duty per normalized speed error)
+    ki: 1.20                                 # ASSUMED Board A wheel velocity integral gain [1/s]
+    kf: 0.80                                 # ASSUMED Board A velocity feedforward gain
+    max_accel_ticks_s2: 4500.0               # ASSUMED Board A inner-loop slew limit [ticks/s^2]
+    deadband_pwm: 0.06                       # ASSUMED MDDS5 + worm-gear static friction deadband duty [0..0.3]
+    watchdog_timeout_ms: 250
+    enable_closed_loop: true
+
+  imu_calibration:
+    startup_bias_duration_s: 3.0
+    startup_bias_min_samples: 60
+    max_stationary_gyro_radps: 0.12
+    max_stationary_wheel_vel_mps: 0.005
+    max_stationary_gyro_span_radps: 0.05
+
+  stationary_detector:
+    window_s: 0.25
+    wheel_vel_eps_mps: 0.005
+    cmd_vel_eps: 0.002
+    gyro_eps_radps: 0.015
+    zero_vel_stddev: 0.001
+
+  covariances:
+    odom_pose_xy_stddev_m: 0.10              # ASSUMED integrated wheel pose stddev [m]
+    odom_pose_yaw_stddev_rad: 0.35           # ASSUMED integrated wheel yaw stddev [rad]
+    odom_vx_stddev_mps: 0.025                # ASSUMED wheel linear velocity stddev [m/s] (encoder quantisation + longitudinal slip)
+    odom_vyaw_stddev_radps: 0.50             # ASSUMED high variance (0.25 rad^2/s^2) because tracked skid steering over-reads yaw by 8-23%
+    imu_gyro_stddev_radps: 0.004             # ASSUMED BNO085 6-DOF gyro noise stddev [rad/s] after startup bias subtraction
+    imu_accel_stddev_mps2: 0.04              # ASSUMED BNO085 linear accel stddev [m/s^2] under chassis vibration
+    temp_stddev_c: 0.25                      # ASSUMED MCP9808 temperature stddev [degC]
+
+  battery:
+    empty_voltage_v: 10.5                    # ASSUMED 3S Li-ion / 12 V bus low-voltage floor [V]
+    full_voltage_v: 12.6                     # ASSUMED 3S Li-ion / 12 V bus full voltage [V]
+
+  # 4x VL53L1X ToF channels matching Board B XSHUT order and URDF frames in config/cad_rover.yaml
+  tof_channels:
+    - name: "cliff_left"
+      topic: "/tof/cliff_left"
+      frame: "tof_cliff_left_link"
+      fov_deg: 27.0
+      min_range_m: 0.04
+      max_range_m: 1.36
+    - name: "cliff_right"
+      topic: "/tof/cliff_right"
+      frame: "tof_cliff_right_link"
+      fov_deg: 27.0
+      min_range_m: 0.04
+      max_range_m: 1.36
+    - name: "fwd_left"
+      topic: "/tof/fwd_left"
+      frame: "tof_fwd_left_link"
+      fov_deg: 27.0
+      min_range_m: 0.04
+      max_range_m: 1.30
+    - name: "fwd_right"
+      topic: "/tof/fwd_right"
+      frame: "tof_fwd_right_link"
+      fov_deg: 27.0
+      min_range_m: 0.04
+      max_range_m: 1.30
+
+odom_diagnostics:
+  disagreement_thresh_radps: 0.18
+  min_turn_rate_radps: 0.08
+  window_samples: 15
+  max_ekf_pose_var: 25.0

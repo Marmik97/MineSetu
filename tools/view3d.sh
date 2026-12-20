@@ -30,6 +30,7 @@ WITH_GAS="false"
 WITH_VIDEO="false"
 WITH_LOOK="false"
 WITH_OPEN_TOP="false"
+WITH_HW_PROFILE="false"
 CONTROLLER="rpp"
 EXTRA_ARGS=()
 
@@ -41,11 +42,18 @@ while [[ $# -gt 0 ]]; do
     --video) WITH_VIDEO="true"; shift ;;
     --look) WITH_LOOK="true"; shift ;;
     --open-top) WITH_LOOK="true"; WITH_OPEN_TOP="true"; shift ;;
+    --hw-profile) WITH_HW_PROFILE="true"; shift ;;
     --seed) WORLD_SEED="$2"; shift 2 ;;
     --controller) CONTROLLER="$2"; shift 2 ;;
     *) EXTRA_ARGS+=("$1"); shift ;;
   esac
 done
+
+if [[ "${WITH_HW_PROFILE}" == "true" ]]; then
+  WITH_LOOK="false"
+  WITH_OPEN_TOP="false"
+  EXTRA_ARGS+=("hw_profile:=true")
+fi
 
 WS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 VIDEO_ARGS=()
