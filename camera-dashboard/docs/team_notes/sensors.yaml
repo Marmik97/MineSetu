@@ -1,0 +1,131 @@
+# Single source of truth for sensor specifications.
+# Every entry must track verification status and datasheet/benchmark source.
+
+vl53l1x:
+  model: "ST VL53L1X"
+  mode: "short"
+  rate_hz:
+    value: 30.0
+    verified: false
+    source: "TODO"
+  range_min_m:
+    value: 0.04
+    verified: false
+    source: "TODO"
+  range_max_m:
+    value: 1.3
+    verified: false
+    source: "TODO"
+  fov_deg:
+    value: 27.0
+    verified: false
+    source: "TODO"
+  ray_samples:
+    value: 5
+    verified: false
+    source: "TODO"
+  range_resolution_m:
+    value: 0.005
+    verified: false
+    source: "TODO"
+  range_noise_stddev_m:
+    value: 0.015
+    verified: false
+    source: "TODO"
+
+bno085:
+  model: "CEVA BNO085"
+  rate_hz:
+    value: 100.0
+    verified: false
+    source: "TODO"
+  accel_noise_stddev_mps2:
+    value: 0.02
+    verified: false
+    source: "TODO"
+  gyro_noise_stddev_radps:
+    value: 0.002
+    verified: false
+    source: "TODO"
+  orientation_noise_stddev_rad:
+    value: 0.01
+    verified: false
+    source: "TODO"
+
+wheel_odom:
+  model: "DiffDrive wheel encoders"
+  vx_noise_stddev_mps:
+    value: 0.02
+    placeholder: true
+    verified: false
+    source: "placeholder"
+  vyaw_noise_stddev_radps:
+    value: 0.25
+    placeholder: true
+    verified: false
+    source: "placeholder; inflated so BNO085 gyro dominates EKF yaw rate"
+  pose_xy_stddev_m:
+    value: 0.1
+    placeholder: true
+    verified: false
+    source: "placeholder"
+  pose_yaw_stddev_rad:
+    value: 0.2
+    placeholder: true
+    verified: false
+    source: "placeholder"
+
+ov9782:
+  model: "OmniVision OV9782"
+  width_px:
+    value: 1280
+    verified: false
+    source: "TODO"
+  height_px:
+    value: 800
+    verified: false
+    source: "TODO"
+  hfov_deg:
+    value: 70.0
+    verified: false
+    source: "TODO"
+  fps:
+    value: 30.0
+    verified: false
+    source: "TODO"
+  shutter:
+    value: "global"
+    verified: false
+    source: "TODO"
+  pixel_pitch_um:
+    value: 3.0
+    verified: false
+    source: "derived from 3.0 um pixels, f~2.74 mm"
+  focal_length_mm:
+    value: 2.74
+    verified: false
+    source: "derived from 3.0 um pixels, f~2.74 mm"
+  fx:
+    value: 914.0
+    verified: false
+    source: "derived from 3.0 um pixels, f~2.74 mm"
+  fy:
+    value: 914.0
+    verified: false
+    source: "derived from 3.0 um pixels, f~2.74 mm"
+  cx:
+    value: 640.0
+    verified: false
+    source: "derived from 3.0 um pixels, f~2.74 mm"
+  cy:
+    value: 400.0
+    verified: false
+    source: "derived from 3.0 um pixels, f~2.74 mm"
+  clip_near_m:
+    value: 0.05
+    verified: false
+    source: "TODO"
+  clip_far_m:
+    value: 50.0
+    verified: false
+    source: "TODO"

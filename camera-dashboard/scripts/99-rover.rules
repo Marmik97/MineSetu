@@ -1,0 +1,6 @@
+# Gives the ESP32 the fixed name /dev/esp32, whichever USB port it is in.
+# Covers the usual ESP32 USB chips: CP2102, CH340 and CH9102. If another USB-serial adapter with
+# the same chip is plugged in, set ESP32_PORT in .env to the right /dev/serial/by-path/... instead.
+SUBSYSTEM=="tty", ATTRS{idVendor}=="10c4", ATTRS{idProduct}=="ea60", SYMLINK+="esp32", MODE="0666"
+SUBSYSTEM=="tty", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="7523", SYMLINK+="esp32", MODE="0666"
+SUBSYSTEM=="tty", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="55d4", SYMLINK+="esp32", MODE="0666"

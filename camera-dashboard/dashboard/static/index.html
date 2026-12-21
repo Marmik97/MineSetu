@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAW mine rover</title>
+<link rel="stylesheet" href="/static/style.css?v=7">
+</head>
+<body>
+<svg hidden xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-cube" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6v18h12V7zM14 3v4h4M9 12h6M9 16h6"/></symbol>
+  <symbol id="i-film" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM10 9l5 3-5 3z"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4l9 16H3zM12 10v4M12 17v.5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+</svg>
+<header class="bar">
+  <div class="brand"><span class="mark" aria-hidden="true"></span><span>RAW<span class="brand-more"> mine rover</span></span></div>
+  <nav class="modes" role="tablist">
+    <button role="tab" id="tab-live" aria-selected="true" data-view="live">Live</button>
+    <button role="tab" id="tab-missions" aria-selected="false" data-view="missions">Missions</button>
+  </nav>
+  <div id="link" class="link" title="Connection to the rover">Offline review</div>
+  <a id="new-btn" class="btn go" href="#new"><svg class="i"><use href="#i-plus"/></svg>New mission</a>
+</header>
+
+<!-- ============================================================ LIVE -->
+<main id="view-live" class="view live">
+  <div id="strip" class="strip"></div>
+  <section class="mapwrap">
+    <canvas id="live-map" aria-label="Live map"></canvas>
+    <div class="map-legend">
+      <span><i class="sw free"></i>Open</span><span><i class="sw occ"></i>Rock</span>
+      <span><i class="sw unk"></i>Not seen</span><span><i class="sw path"></i>Route</span>
+      <span><i class="sw crack"></i>Crack</span>
+    </div>
+    <div class="map-tools">
+      <button id="live-follow" aria-pressed="true">Follow rover</button>
+      <button id="live-fit">Fit map</button>
+    </div>
+    <div class="drive">
+      <div id="pad" class="pad" aria-label="Drive pad: hold and drag to drive" tabindex="0"><div id="knob" class="knob"></div></div>
+      <button id="estop" class="estop">STOP</button>
+    </div>
+  </section>
+
+  <aside class="rail">
+    <div class="cam">
+      <img id="cam" alt="Camera with crack detection overlay">
+      <div id="cam-none" class="cam-none">No camera stream yet</div>
+    </div>
+
+    <section class="block">
+      <h2>Atmosphere</h2>
+      <div id="air" class="air" role="status">No readings yet</div>
+      <div id="gas" class="gas"></div>
+    </section>
+
+    <section class="block">
+      <h2 id="run-title">Exploration</h2>
+      <div id="explore-state" class="state"></div>
+      <div id="explore-actions" class="actions">
+        <button class="go" data-cmd="explore_start">Start exploring</button>
+        <button data-cmd="pause">Pause</button>
+        <button data-cmd="resume">Resume</button>
+        <button data-cmd="home">Return home</button>
+      </div>
+      <div id="rover-health" class="health"></div>
+      <div id="pi-health" class="health"></div>
+      <a class="btn go" id="rec-start" href="#new" hidden>Start recording</a>
+      <button type="button" id="rec-stop" hidden>Stop recording</button>
+    </section>
+
+    <section class="block grow">
+      <h2>Cracks found <span id="det-count" class="count"></span></h2>
+      <ol id="live-dets" class="dets"></ol>
+    </section>
+  </aside>
+</main>
+
+<!-- ============================================================ MISSIONS -->
+<main id="view-missions" class="view missions" hidden>
+  <aside class="mlist">
+    <a id="job-row" class="job-row" href="#job" hidden>
+      <span class="job-name"></span><span class="job-note"></span><progress max="1" value="0" aria-label="Progress"></progress>
+    </a>
+    <h2>Missions</h2>
+    <ol id="missions"></ol>
+  </aside>
+  <section class="mdetail">
+    <a class="back" href="#missions"><svg class="i"><use href="#i-back"/></svg>All missions</a>
+
+    <div id="mdetail"></div>
+
+    <div id="pane-new" class="new" hidden>
+      <h1>New mission</h1>
+      <div id="src-pick" class="seg" role="group" aria-label="Where the mission comes from" hidden>
+        <button type="button" data-src="video" aria-pressed="true">From a video</button>
+        <button type="button" data-src="rover" aria-pressed="false">Record with the rover</button>
+      </div>
+
+      <form id="vid-form" class="form">
+        <p class="lead">Upload one video of a walk or drive. You get a 3D map, the route and possible cracks.</p>
+
+        <p id="rec-src" class="rec-src" hidden><svg class="i"><use href="#i-film"/></svg><span>Video recorded by the rover: <b></b></span></p>
+        <label id="drop" class="drop">
+          <input type="file" id="vid-file" accept="video/*,.mkv" aria-label="Video file" required>
+          <span class="drop-empty"><svg class="i"><use href="#i-film"/></svg><b>Choose a video or drop it here</b><small>MP4, MOV, MKV, WEBM, AVI or 3GP, up to 2 GB</small></span>
+          <span class="drop-full" hidden><video id="vid-prev" muted playsinline preload="metadata"></video><span><b id="vid-fname"></b><small id="vid-finfo"></small><u>Choose another</u></span></span>
+        </label>
+
+        <label class="field">Mission name
+          <input type="text" id="vid-title" maxlength="80" placeholder="e.g. North drift, level 2" required></label>
+
+        <fieldset>
+          <legend>One real measurement</legend>
+          <p class="hint">A single camera cannot tell how big things are. One true number sets the size of the whole map.</p>
+          <label class="opt"><input type="radio" name="measure" value="camera_height" checked><span>Camera height above the floor</span></label>
+          <label class="opt"><input type="radio" name="measure" value="path_length"><span>Distance travelled</span></label>
+          <label class="opt"><input type="radio" name="measure" value=""><span>I don't know (distances will be a guess, cracks stay in pixels)</span></label>
+          <label class="field unit" id="vid-value-row"><span id="vid-value-label">Camera height</span>
+            <span><input type="number" id="vid-value" min="0.05" max="10000" step="any" inputmode="decimal" placeholder="1.3" required> m</span></label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Camera lens</legend>
+          <p class="hint">A wrong angle bends the corners and changes the size. If you know the exact angle, choose Another camera and type it.</p>
+          <label class="field">Filmed with
+            <select id="vid-lens">
+              <option value="60">Phone, main camera (about 60°)</option>
+              <option value="rover">Rover camera</option>
+              <option value="">Another camera</option>
+            </select></label>
+          <label class="field unit" id="vid-hfov-row" hidden><span>Horizontal angle of view</span>
+            <span><input type="number" id="vid-hfov" min="20" max="160" step="any" inputmode="decimal" required disabled> °</span></label>
+        </fieldset>
+
+        <label class="opt"><input type="checkbox" id="vid-cracks" checked><span>Look for cracks</span></label>
+
+        <p id="vid-err" class="err" role="alert" hidden></p>
+        <div class="form-end"><button class="go" type="submit">Make 3D map</button><a class="btn" href="#missions">Cancel</a></div>
+      </form>
+
+      <aside id="vid-tips" class="tips">
+        <h2>For a good map</h2>
+        <ul>
+          <li>Move slowly, in good light.</li>
+          <li>Keep the walls and the floor in view.</li>
+          <li>Walk round corners. Turning on the spot can lose the track or spoil the size.</li>
+          <li>Plain, shiny or dark walls give patchy maps.</li>
+        </ul>
+      </aside>
+
+      <form id="rover-form" class="form" hidden>
+        <p class="lead">Put the rover at the start point. Recording saves the video, sensor readings, route and cracks on the rover's SD card.</p>
+        <label class="field">Mission name
+          <input type="text" id="rover-title" maxlength="80" placeholder="e.g. North drift, level 2" required></label>
+        <p id="rover-msg" class="err" role="alert" hidden></p>
+        <div class="form-end"><button class="go" type="submit">Start recording</button><a class="btn" href="#missions">Cancel</a></div>
+      </form>
+    </div>
+
+    <div id="pane-job" class="new" hidden>
+      <h1 id="job-title"></h1>
+      <p id="job-text" class="lead" role="status"></p>
+      <ol id="job-steps" class="steps"></ol>
+      <div id="job-bar"><progress max="1" value="0" aria-label="Progress"></progress><b></b></div>
+      <ul id="job-warn" class="warns"></ul>
+      <div id="job-actions" class="form-end"></div>
+    </div>
+  </section>
+</main>
+
+<template id="tpl-mission">
+  <div class="mhead">
+    <div>
+      <h1 class="mtitle"></h1>
+      <div class="msub"></div>
+    </div>
+    <div class="mhead-actions">
+      <a class="btn go map-it" hidden><svg class="i"><use href="#i-cube"/></svg>Make 3D map</a>
+      <a class="btn go explore3d-link"><svg class="i"><use href="#i-cube"/></svg>Explore in 3D</a>
+      <a class="btn report" target="_blank"><svg class="i"><use href="#i-file"/></svg>Printable report</a>
+    </div>
+  </div>
+  <ul class="warns"></ul>
+  <div class="mstats"></div>
+  <div class="gas mgas" hidden></div>
+  <div class="rec-files" hidden><span>Recorded files</span></div>
+  <div class="mbody">
+    <section class="mapwrap small">
+      <canvas class="mmap" aria-label="Mission map"></canvas>
+      <div class="map-tools">
+        <label>Colour route by
+          <select class="colour-by">
+            <option value="">nothing</option>
+            <option value="ch4_pct">methane (MQ-4)</option>
+            <option value="co_ppm">carbon monoxide (MQ-7)</option>
+            <option value="o2_pct">oxygen (AO-03)</option>
+            <option value="h2s_ppm">hydrogen sulfide (MQ-136)</option>
+            <option value="temp_c">temperature (MCP9808)</option>
+          </select>
+        </label>
+      </div>
+      <button type="button" class="mfit">Fit map</button>
+      <div class="map-legend"><span><i class="sw free"></i>Open</span><span><i class="sw occ"></i>Rock</span><span><i class="sw path"></i>Route</span><span><i class="sw start"></i>Start</span><span><i class="sw crack"></i>Crack</span></div>
+      <div class="map-legend gas-legend" hidden></div>
+    </section>
+    <section class="cracks">
+      <h2>Cracks <span class="count"></span></h2>
+      <p class="hint crack-note" hidden>Found automatically. Check each photo: door frames and wall edges are often marked by mistake.</p>
+      <ol class="gallery"></ol>
+    </section>
+  </div>
+  <details class="compare block">
+    <summary>Compare with the pre-blast plan</summary>
+    <p class="hint">A mine is usually surveyed on more than one sheet (per level or section). Add one sheet at a time below. White = roadway, black = rock.</p>
+    <div class="plan-sheets"></div>
+    <div class="plan-form">
+      <label>Sheet <select class="plan-picker"><option value="">+ new sheet</option></select></label>
+      <label>Sheet name <input type="text" class="plan-name" placeholder="e.g. North Section, Level 2"></label>
+      <label>Plan image <input type="file" class="plan-file" accept="image/*"></label>
+      <label>Metres per pixel <input type="number" class="plan-res" step="0.001" min="0.001" value="0.05"></label>
+      <label>Start heading (° from plan →, anticlockwise) <input type="number" class="plan-yaw" step="1" value="0"></label>
+      <label>Start pixel <input type="text" class="plan-start" placeholder="click the plan"></label>
+    </div>
+    <div class="plan-pick"><canvas class="plan-canvas"></canvas></div>
+    <button class="go run-compare">Run comparison</button>
+    <div class="cmp-result"></div>
+  </details>
+</template>
+
+<dialog id="lightbox"><img alt=""><div class="lb-meta"></div><form method="dialog"><button>Close</button></form></dialog>
+<script src="/static/app.js?v=6"></script>
+</body>
+</html>

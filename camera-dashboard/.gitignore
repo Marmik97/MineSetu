@@ -1,0 +1,15 @@
+# Environment files
+.env
+**/.env
+
+# Generated predictions & evaluation outputs
+preds/
+preds_crack_seg/
+preds_webcam/
+eval_vis_crack_seg/
+missions/
+
+# Python caches
+__pycache__/
+*.pyc
+.pytest_cache/

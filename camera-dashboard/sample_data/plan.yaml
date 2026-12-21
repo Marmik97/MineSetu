@@ -1,0 +1,4 @@
+image: pre_blast_plan.png
+resolution: 0.05
+start_px: [70, 100]   # rover placed at the portal, west end of the north drive
+start_yaw_deg: 0.0          # facing east

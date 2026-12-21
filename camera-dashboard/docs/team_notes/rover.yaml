@@ -1,0 +1,225 @@
+# Rover physical parameters and sensor mounting poses.
+# Every parameter is a placeholder until measured on physical hardware.
+# Coordinate convention: base_link = floor projection of track-center midpoint, x forward, y left, z up.
+
+chassis:
+  length_m:
+    value: 0.70
+    placeholder: true
+  width_m:
+    value: 0.55
+    placeholder: true
+  height_m:
+    value: 0.25
+    placeholder: true
+  ground_clearance_m:
+    value: 0.04
+    placeholder: true
+  mass_kg:
+    value: 5.5
+    placeholder: true
+
+drivetrain:
+  wheel_radius_m:
+    value: 0.05
+    placeholder: true
+  wheel_width_m:
+    value: 0.04
+    placeholder: true
+  wheel_mass_kg:
+    value: 0.4
+    placeholder: true
+  track_separation_m:
+    value: 0.48
+    placeholder: true
+  separation_scale:
+    value: 1.0
+    placeholder: true
+  caster_radius_m:
+    value: 0.025
+    placeholder: true
+  caster_x_offset_m:
+    value: 0.28
+    placeholder: true
+  caster_mass_kg:
+    value: 0.1
+    placeholder: true
+  odom_publish_hz:
+    value: 50.0
+    placeholder: true
+  max_linear_velocity_mps:
+    value: 1.5
+    placeholder: true
+  max_angular_velocity_radps:
+    value: 2.0
+    placeholder: true
+  max_linear_accel_mps2:
+    value: 2.0
+    placeholder: true
+  max_angular_accel_radps2:
+    value: 3.0
+    placeholder: true
+
+ground_truth:
+  pose_publish_hz:
+    value: 50.0
+    placeholder: true
+
+sim:
+  spawn_z_m:
+    value: 0.005
+    placeholder: true
+  wheel_friction_mu1:
+    value: 1.0
+    placeholder: true
+  wheel_friction_mu2:
+    value: 1.0
+    placeholder: true
+  caster_friction_mu1:
+    value: 0.0
+    placeholder: true
+  caster_friction_mu2:
+    value: 0.0
+    placeholder: true
+  gt_odom_dimensions:
+    value: 3
+    placeholder: true
+  gt_odom_gaussian_noise:
+    value: 0.0
+    placeholder: true
+  odom:
+    yaw_scale_error:
+      value: 1.0
+      placeholder: false
+
+camera_mount:
+  value: "fixed"
+  allowed: ["fixed", "pan_tilt", "arm"]
+  placeholder: true
+
+sensors:
+  lidar_height_m:
+    value: 0.35
+    placeholder: true
+  tof_front_tilt_down_rad:
+    value: 0.10
+    placeholder: true
+
+  poses:
+    # Pose format: xyz [m], rpy [rad] relative to base_link (except camera_optical_frame relative to camera_link)
+    lidar_link:
+      parent: "base_link"
+      xyz: [0.15, 0.0, 0.35]
+      rpy: [0.0, 0.0, 0.0]
+      placeholder: true
+
+    imu_link:
+      parent: "base_link"
+      xyz: [0.0, 0.0, 0.15]
+      rpy: [0.0, 0.0, 0.0]
+      placeholder: true
+
+    tof_front_left_link:
+      parent: "base_link"
+      xyz: [0.35, 0.18, 0.12]
+      rpy: [0.0, 0.0, 0.2618]
+      placeholder: true
+
+    tof_front_right_link:
+      parent: "base_link"
+      xyz: [0.35, -0.18, 0.12]
+      rpy: [0.0, 0.0, -0.2618]
+      placeholder: true
+
+    tof_left_link:
+      parent: "base_link"
+      xyz: [0.0, 0.275, 0.12]
+      rpy: [0.0, 0.0, 1.5708]
+      placeholder: true
+
+    tof_right_link:
+      parent: "base_link"
+      xyz: [0.0, -0.275, 0.12]
+      rpy: [0.0, 0.0, -1.5708]
+      placeholder: true
+
+    camera_link:
+      parent: "base_link"
+      xyz: [0.32, 0.0, 0.22]
+      rpy: [0.0, 0.0, 0.0]
+      placeholder: true
+
+    camera_optical_frame:
+      parent: "camera_link"
+      xyz: [0.0, 0.0, 0.0]
+      rpy: [-1.5708, 0.0, -1.5708]
+      placeholder: true
+
+    gas_intake_link:
+      parent: "base_link"
+      xyz: [0.34, 0.0, 0.18]
+      rpy: [0.0, 0.0, 0.0]
+      placeholder: true
+
+nav:
+  # Nav2 kinematic limits and costmap sizing (placeholder until tuned on physical hardware).
+  # Footprint derived from chassis.length_m (0.70) x chassis.width_m (0.55) -> half-extents 0.35 x 0.275 m.
+  # Inscribed radius = 0.275 m; circumscribed radius = 0.445 m.
+  # In 1.80 m tunnels, inflation_radius=0.55 m leaves a 0.70 m zero-cost center band and 1.25 m passable width.
+  max_linear_vel_mps:
+    value: 0.30
+    placeholder: true
+  min_linear_vel_mps:
+    value: -0.10
+    placeholder: true
+  max_angular_vel_radps:
+    value: 0.50
+    placeholder: true
+  max_linear_accel_mps2:
+    value: 0.50
+    placeholder: true
+  max_angular_accel_radps2:
+    value: 1.00
+    placeholder: true
+  footprint_padding_m:
+    value: 0.02
+    placeholder: true
+  inflation_radius_m:
+    value: 0.55
+    placeholder: true
+  cost_scaling_factor:
+    value: 4.0
+    placeholder: true
+  local_costmap_size_m:
+    value: 3
+    placeholder: true
+  local_costmap_update_hz:
+    value: 4.0
+    placeholder: true
+  local_costmap_publish_hz:
+    value: 2.0
+    placeholder: true
+  global_costmap_update_hz:
+    value: 3.0
+    placeholder: true
+  global_costmap_publish_hz:
+    value: 2.0
+    placeholder: true
+  controller_frequency_hz:
+    value: 10.0
+    placeholder: true
+  mppi_batch_size:
+    value: 1000
+    placeholder: true
+  mppi_time_steps:
+    value: 40
+    placeholder: true
+  planner_tolerance_m:
+    value: 0.75
+    placeholder: true
+  goal_xy_tolerance_m:
+    value: 0.35
+    placeholder: true
+  goal_yaw_tolerance_rad:
+    value: 0.50
+    placeholder: true

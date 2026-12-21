@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Walk the scan — RAW mine rover</title>
+<link rel="stylesheet" href="/static/style.css?v=7">
+<style>
+  html, body { overflow: hidden; background: var(--bg); }
+  #scene { position: fixed; inset: 0; display: block; cursor: grab; }
+  #scene.locked { cursor: none; }
+  .hud { position: fixed; z-index: 2; }
+  .hud-top { top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    padding: 8px 14px; background: linear-gradient(rgba(10,10,11,.94), rgba(10,10,11,0)); }
+  .hud-top a { color: var(--dim); text-decoration: none; font-size: 13px; }
+  .hud-top a:hover { color: var(--fg); }
+  .hud-title { font-size: 14px; color: var(--fg); flex: 1; min-width: 60px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .view-toggle { font-size: 13px; background: rgba(17,17,19,.92);
+    border: 1px solid var(--line-2); color: var(--fg); border-radius: 3px; padding: 6px 11px; cursor: pointer; }
+  .view-toggle:hover { border-color: var(--accent); }
+  .view-toggle.active { border-color: var(--accent); background: var(--accent-dim); color: var(--accent); }
+  .view-toggle:disabled { opacity: .45; cursor: not-allowed; }
+  .legend { position: fixed; right: 14px; top: 56px; background: rgba(17,17,19,.92); border: 1px solid var(--line);
+    border-radius: 3px; padding: 10px 12px; font-size: 12px; z-index: 2; min-width: 190px; max-width: 250px; }
+  .legend div { display: flex; align-items: center; gap: 6px; margin: 3px 0; }
+  .legend .sw { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .gas-bar { position: fixed; left: 14px; top: 56px; background: rgba(17,17,19,.92); border: 1px solid var(--line);
+    border-radius: 3px; padding: 10px 12px; font-size: 12px; z-index: 2; max-width: 240px; }
+  .gas-bar h4 { margin: 0 0 6px; font-size: 12px; color: var(--dim); font-weight: 500; }
+  .gas-btns { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+  .telem { border-top: 1px solid var(--line); padding-top: 8px; font-size: 12px; }
+  .telem-row { display: flex; justify-content: space-between; gap: 10px; margin: 2px 0; }
+  .telem-val.ok { color: #8fd6a5; }
+  .telem-val.warn { color: #f3d66b; }
+  .telem-val.danger { color: #ff7b7b; font-weight: 600; }
+  .telem-val.na { color: var(--dim); opacity: .65; }
+  .gas-legend { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 12px; color: var(--dim); }
+  .gas-legend .ramp { height: 8px; border-radius: 4px; margin: 4px 0;
+    background: linear-gradient(90deg, #8fd6a5, #f3d66b, #ff7b7b); }
+  .gas-legend .ramp-labels { display: flex; justify-content: space-between; color: var(--fg); }
+  .gas-legend a { color: var(--accent); text-decoration: none; display: inline-block; margin-top: 4px; }
+  .gas-legend a:hover { text-decoration: underline; }
+  .playback { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%);
+    width: min(760px, calc(100vw - 28px)); background: rgba(17,17,19,.92);
+    border: 1px solid var(--line); border-radius: 3px; padding: 10px 14px; z-index: 2;
+    font-family: var(--mono); font-size: 12px; color: var(--fg); }
+  .playback-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .playback input[type=range] { flex: 1; min-width: 140px; accent-color: var(--accent); cursor: pointer; }
+  .playback select { background: var(--raised); color: var(--fg); border: 1px solid var(--line);
+    border-radius: 3px; padding: 4px 6px; font-family: var(--mono); font-size: 12px; }
+  .playback label { display: flex; align-items: center; gap: 4px; color: var(--dim); cursor: pointer; }
+  .prompt { position: fixed; left: 50%; bottom: 86px; transform: translateX(-50%); background: rgba(17,17,19,.92);
+    border: 1px solid var(--line); border-radius: 3px; padding: 6px 12px; font-size: 12px; color: var(--dim);
+    z-index: 2; text-align: center; pointer-events: none; }
+  .crosshair { position: fixed; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px;
+    border-radius: 50%; background: rgba(255,255,255,.7); z-index: 2; pointer-events: none; display: none; }
+  .locked .crosshair { display: block; }
+  .joy { position: fixed; z-index: 2; width: 110px; height: 110px; border-radius: 50%;
+    background: rgba(17,17,19,.92); border: 2px solid var(--line); touch-action: none; display: none; }
+  .joy.move { left: 18px; bottom: 94px; } .joy.look { right: 18px; bottom: 94px; }
+  .joy .knob { width: 44px; height: 44px; border-radius: 50%; background: var(--accent); position: absolute;
+    left: 33px; top: 33px; pointer-events: none; }
+  .panel { position: fixed; right: 14px; bottom: 94px; max-width: 320px; background: var(--panel);
+    border: 1px solid var(--line); border-radius: 3px; padding: 12px 14px; font-size: 13px; z-index: 3; }
+  .panel img { width: 100%; border-radius: 3px; margin: 8px 0; display: block; }
+  .panel h3 { margin: 0 0 6px; font-family: var(--mono); font-size: 14px; }
+  .panel .close { position: absolute; top: 6px; right: 8px; background: none; border: none; color: var(--dim);
+    font-size: 16px; cursor: pointer; padding: 2px 6px; }
+  #loading { position: fixed; inset: 0; display: grid; place-items: center; z-index: 5; color: var(--dim);
+    font-family: var(--mono); background: var(--bg); }
+  @media (max-width: 1150px) { .hud-title { display: none; } }
+</style>
+</head>
+<body>
+<div id="loading">loading scan…</div>
+<canvas id="scene"></canvas>
+<div class="crosshair"></div>
+
+<div class="hud hud-top">
+  <a id="back-link" href="/">‹ Mission</a>
+  <div class="hud-title" id="mission-title">Walk the scan</div>
+  <a class="view-toggle" id="ply-link" href="#" hidden title="Download binary PLY point cloud">cloud.ply ↓</a>
+  <div id="vox-bar" hidden style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--dim)">
+    <label style="display:flex;align-items:center;gap:4px;cursor:pointer;color:var(--fg)"><input type="checkbox" id="vox-on" checked> 3D voxels</label>
+    <span>Cut</span><input type="range" id="vox-cut" style="width:90px;accent-color:var(--accent)"><span id="vox-cut-val">—</span>
+  </div>
+  <button class="view-toggle" id="robot-btn" type="button" title="Robot close-up">Robot</button>
+  <button class="view-toggle" id="top-btn" type="button">Top view</button>
+  <button class="view-toggle" id="reset-btn" type="button">Reset view</button>
+  <button class="view-toggle" id="cam-toggle" type="button">Free-fly mode</button>
+  <button class="view-toggle" id="view-toggle" type="button">Skeleton view</button>
+</div>
+
+<div class="gas-bar" id="gas-bar">
+  <h4>Gas / Temp Overlay (0.25 m)</h4>
+  <div id="gas-sim" hidden style="color:#f3d66b;font-size:12px;margin-bottom:6px">Simulated demo data, not measured</div>
+  <div class="gas-btns" id="gas-btns"></div>
+  <div class="telem" id="telem"></div>
+  <div class="gas-legend" id="gas-legend" hidden></div>
+</div>
+
+<div class="legend">
+  <div><span class="sw" style="background:#ff7b7b"></span> severe crack</div>
+  <div><span class="sw" style="background:#f3d66b"></span> moderate</div>
+  <div><span class="sw" style="background:#8fd6a5"></span> minor</div>
+  <div><span class="sw" style="background:#5aa9ff"></span> camera / rover</div>
+  <div style="margin-top:6px;color:var(--dim)" id="mode-note">3D voxels built from video (OpenCV SfM)</div>
+</div>
+
+<div class="prompt" id="prompt">Drag to orbit · Right-drag / Shift+drag to pan · Scroll to zoom · Click a crack dot</div>
+
+<div class="playback" id="playback-bar">
+  <div class="playback-row">
+    <button class="view-toggle" id="pb-play" type="button">▶ Play</button>
+    <span id="pb-time">00:00 / 00:00</span>
+    <input id="pb-scrub" type="range" min="0" max="1" step="0.1" value="0">
+    <select id="pb-speed" title="Playback speed">
+      <option value="0.5">0.5×</option>
+      <option value="1">1×</option>
+      <option value="2">2×</option>
+      <option value="5" selected>5×</option>
+      <option value="10">10×</option>
+    </select>
+    <label><input type="checkbox" id="pb-follow" checked> Follow</label>
+    <label><input type="checkbox" id="pb-all-cracks"> All cracks</label>
+  </div>
+</div>
+
+<div class="joy move" id="joy-move"><div class="knob"></div></div>
+<div class="joy look" id="joy-look"><div class="knob"></div></div>
+
+<script src="/static/vendor/three.min.js"></script>
+<script src="/static/explore3d.js?v=8"></script>
+</body>
+</html>
