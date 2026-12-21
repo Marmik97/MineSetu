@@ -1,0 +1,28 @@
+{
+  "trained": "2026-12-08 23:11",
+  "start_weights": "yolov8n-seg.pt (COCO pretrained)",
+  "data": "Ultralytics crack-seg (1400 train / 200 val) + 1100 synthetic mine-lit rock images (ml/synth_cracks.py)",
+  "train_imgsz": 352,
+  "export_imgsz": 352,
+  "epochs_requested": 40,
+  "time_limit_h": 1.0,
+  "box_map50": 0.7466703633253455,
+  "box_map50_95": 0.558136535269121,
+  "mask_map50": 0.694255642282194,
+  "mask_map50_95": 0.2865257394019576,
+  "mask_precision": 0.8284111459819362,
+  "mask_recall": 0.6705397181739341,
+  "names": {
+    "0": "crack"
+  },
+  "hardware": "CPU only, 2 cores, 1 hour time cap (10 epochs). Retrain on GPU with your own images: docs/TRAINING.md",
+  "onnx_eval_rover_decoder": {
+    "real_cracks_pixel_f1": 0.884,
+    "real_cracks_image_hit_rate": 0.92,
+    "synthetic_mine_pixel_f1": 0.919,
+    "synthetic_clean_image_false_alarms": 0.0,
+    "opencv_baseline_real_pixel_f1": 0.516,
+    "opencv_baseline_synthetic_false_alarms": 0.727,
+    "note": "2 px boundary tolerance"
+  }
+}

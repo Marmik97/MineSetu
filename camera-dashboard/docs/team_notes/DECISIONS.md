@@ -1,0 +1,35 @@
+# Architecture & Project Decisions
+
+- **D1**: Gazebo Fortress first, contract is sim-agnostic (MuJoCo/RL later, not before the demo).
+- **D2**: DiffDrive + injected odometry noise/slip, box-primitive collision, 1 ms step.
+- **D3**: Sensor degradation as ROS nodes (not Gazebo plugins).
+- **D4**: Single camera OV9782 (1280x800, 70deg H, 30 Hz), param `camera_mount: fixed|pan_tilt|arm`.
+- **D5**: Arm = SO-101 follower (STS3215), mounted behind LiDAR; sim work is gated after core nav.
+- **D6**: Inspection trigger is pluggable (`oracle|periodic|lidar_anomaly|gas_spike`), no crack detector in baseline.
+- **D7**: Mission-level behavior tree layered above Nav2's BT; safety supervisor is a separate non-BT node.
+- **D8**: MCAP logging + `/events` + per-run `manifest.json`.
+- **D9**: No dashboard/comms in sim.
+- **D10**: Compute decided on real hardware.
+- **D11**: Claim wording: "synthetic dropout/attenuation", "screening flags", never real mg/m3 or structural certification.
+- **D12**: `~/rover_ws` pre-existed as an empty directory (the active IDE workspace root with no files); initialized the new ROS 2 Humble workspace in place after confirming it was empty.
+- **D13**: Mission BT = `py_trees_ros` (Python); Nav2 keeps its own BT.
+- **D14**: Robot compute SBC UNDECIDED (Raspberry Pi 5 8GB vs Radxa Dragon Q6A 12GB, pending research); either runs ROS 2 Humble in arm64 Docker; laptop stays Ubuntu 22.04 for sim.
+- **D15**: Run control adds `sim:=hw` (`hw_bridge` publishing the same contract topics).
+- **D16**: Robot is fully onboard with no laptop link at runtime; logs go to an onboard SD (<=256GB); data is reviewed offline after the run.
+- **D17**: MCUs: ESP32-S3 = sensors, Shrike-Fi (has a small FPGA) = motors/ToF/safety; both connect to the SBC over UART (not USB). SBC USB devices = RPLIDAR, camera, servo adapter only. Arm MCU undecided.
+- **D18**: A lightweight crack detector will run on the SBC in hardware (CPU path; Radxa NPU path deprioritized); it is NOT in the sim, which uses the pluggable inspection trigger (D6).
+- **D19**: Gimbal dropped; arm does crack-inspection motion; soil sampling undecided for hardware and out of sim scope.
+- **D20**: SBC pass criterion = runs all current + planned compute with headroom, kit <= INR 30k.
+- **CLI Note**: `/usr/bin/gz` is Gazebo Classic (`gz-11.10.2`); Gazebo Fortress is invoked via `ign gazebo` (`6.18.0`) and `ign sdf` (`12.9.0`). Use `ign gazebo` / `ign sdf` in all acceptance commands.
+- **D21 (P1.2, updated P2a)**: **SUPERSEDED as default by EKF (D29)**. `rover_bringup/scripts/odom_to_tf.py` is kept ONLY as the test-only `--tf-source gt` diagnostic (loud warning, off by default). Default `odom -> base_link` TF is published solely by `robot_localization` `ekf_node` (`--tf-source ekf`).
+- **D22 (P1.2)**: Ground-truth pose uses Fortress `ignition-gazebo-odometry-publisher-system` (zero noise, 50 Hz) bridged via `/sim/gt_odom` and adapted by `sim_gz/gt_pose_relay` to `/ground_truth/pose` (`PoseStamped`, `frame_id: map`) because `PosePublisher` in Fortress 6.18.0 does not emit single-model pose without link poses.
+- **D23 (P1.2)**: Updated `/clock` nominal rate in `config/contract.yaml` and `docs/SIM_CONTRACT.md` from 100 Hz to 1000 Hz to match the 1 ms physics step (D2, `config/worlds.yaml`), and added `implemented` / `check_rate` flags so `check_contract.py --live` validates only implemented topics and checks idle command topics for existence/type.
+- **D24 (P1.3a)**: `rover_nav/scan_mask_node` sets masked LiDAR rays to `NaN` (preserving array length and header). Verified in `/opt/ros/humble/include/karto_sdk/Karto.h:6169` (`OccupancyGrid::AddScan`), which explicitly ignores `std::isnan(rangeReading)` without ray-tracing free space or marking obstacles, matching REP-117.
+- **D25 (P1.3a)**: `tools/drive_and_map.py` (test tool only, not stack) detours laterally inside the 1.8 m corridor around world YAML floor hazards (pits/rubble) while following the primary corridor centerline so the rover completes loop runs without falling into pits.
+- **D26 (P1.2b)**: SBC plan of record = Raspberry Pi 5 8GB running ROS 2 Humble in arm64 Docker (supersedes D14 undecided); Jetson Orin Nano 8GB is a possible later upgrade; all code stays board-agnostic.
+- **D27 (P1.2b)**: Crack inspection trigger uses estimated crack width/length in mm because depth is not measurable with a single camera; placeholder parameters live in `config/inspection.yaml`.
+- **D28 (P2a)**: Driven-wheel `<collision>` in `rover_description/urdf/rover.urdf.xacro` uses `<sphere radius="${wheel_r}"/>` (keeping cylinder visual and inertial). DART cylinder-on-box collision contacted the inner rim (`y = ±0.22 m`, `0.44 m` effective separation vs `0.48 m` geometric), causing a `-8%` yaw bias (`0.917–0.924`); sphere collision restores `1.0000` yaw scale at both 0.3 and 1.0 rad/s without hacking `separation_scale`.
+- **D29 (P2a)**: EKF (`robot_localization` `ekf_node`, `config/ekf.yaml`, `two_d_mode: true`, `30 Hz`, `use_sim_time: true`) is the sole publisher of `odom -> base_link` TF and `/odometry/filtered`. Hardware BNO085 runs in 6-axis mode (gyro+accel, NO magnetometer), so the EKF fuses ONLY gyro angular velocity `z` from `/imu/data` (orientation and linear acceleration ignored) plus `vx` and inflated-covariance `vyaw` from `/wheel/odom` (pose not fused). Realistic non-zero covariances are stamped in `sim_gz/sensor_cov_adapter` from `config/sensors.yaml`.
+- **D30 (P2b)**: Nav2 stack in `rover_nav` runs on the live SLAM `/map` (NO `map_server`, NO static map) using `nav2_smac_planner/SmacPlanner2D` (`allow_unknown: true`, `tolerance: 0.75 m`, `cost_travel_multiplier: 2.0`), `ObstacleLayer` (`/scan`) + `InflationLayer` (NO `VoxelLayer`), and `component_container_isolated` composition (`controller_server`, `planner_server`, `behavior_server`, `bt_navigator`, `lifecycle_manager_navigation`). Both `controller_server` and `behavior_server` remap `cmd_vel -> /cmd_vel_in` with no `velocity_smoother`.
+- **D31 (P2b)**: Default Nav2 controller is `rpp` (`nav2_rotation_shim_controller::RotationShimController` wrapping `nav2_regulated_pure_pursuit_controller::RegulatedPurePursuitController`), with `mppi` (`nav2_mppi_controller::MPPIController`, `DiffDrive`, `batch_size: 1000`, `10 Hz`) switchable via `controller:=mppi`. Chosen for equal smoke-benchmark reliability, simpler tuning, and lower arm64 SBC (RPi 5) CPU risk.
+- **D32 (P2b)**: Added `nav.*` placeholder parameters in `config/rover.yaml` as the single source of truth injected into `config/nav2.yaml` by `rover_nav/launch/nav.launch.py`: rectangular footprint `0.70 × 0.55 m` + `0.02 m` padding, `inflation_radius: 0.55 m`, `cost_scaling_factor: 4.0` (leaves `0.70 m` zero-cost center in `1.80 m` tunnels), `max_linear_vel: 0.30 m/s`, `max_angular_vel: 0.50 rad/s`, `max_angular_accel: 1.00 rad/s²`, `controller_frequency: 10 Hz`.

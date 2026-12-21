@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rover_core"
+version = "0.1.0"
+description = "Logic for the post-blast mine exploration rover (Team RAW, SFIT)"
+requires-python = ">=3.8"
+dependencies = ["numpy", "opencv-python-headless", "scikit-image", "scipy"]
+
+[project.optional-dependencies]
+infer = ["onnxruntime"]
+rover = ["onnxruntime", "pyserial", "psutil", "fastapi", "uvicorn[standard]", "pyyaml"]
+test = ["pytest"]
+
+[tool.setuptools]
+packages = ["rover_core"]

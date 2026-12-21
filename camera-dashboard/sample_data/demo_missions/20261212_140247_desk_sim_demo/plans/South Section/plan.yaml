@@ -1,0 +1,6 @@
+image: plan.png
+resolution: 0.05
+start_px:
+- 70
+- -100
+start_yaw_deg: 0.0

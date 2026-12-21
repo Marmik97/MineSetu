@@ -1,0 +1,17 @@
+{
+  "name": "desk_sim_demo",
+  "started": 1797064367.823621,
+  "ended": 1797064380.5521574,
+  "robot": "desk simulator",
+  "site": "Sample room-and-pillar section",
+  "model": "opencv-classical",
+  "summary": {
+    "detections": 4,
+    "worst_env_level": "warn",
+    "explored_m2": 476.8,
+    "goals": 13,
+    "failed_goals": 0,
+    "distance_m": 200.3,
+    "returned_home": true
+  }
+}
